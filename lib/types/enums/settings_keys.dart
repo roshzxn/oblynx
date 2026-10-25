@@ -548,7 +548,25 @@ enum SettingsKeys {
   ActivityKickRelay,
 
   /// [String]: Chat tab segment last shown - 'chat' or 'activity'
-  ActivityChatTabSegment;
+  ActivityChatTabSegment,
+
+  /// [int]: Grid columns for scene buttons (0 = auto-fit, 2..6)
+  SceneGridColumns,
+
+  /// [String]: Accidental switch protection mode ('singleTap', 'doubleTap', 'longPress', 'confirm')
+  SceneSwitchProtection,
+
+  /// [List<String>]: Custom order of scene names
+  SceneCustomOrder,
+
+  /// [Map<String, dynamic>]: Customization data per scene (color, icon, alias)
+  SceneCustomizations,
+
+  /// [bool]: Whether live thumbnail previews on scene buttons are enabled
+  SceneThumbnailsEnabled,
+
+  /// [bool]: Whether rotating to landscape activates full-screen Multi-View
+  SceneLandscapeMultiView;
 
   String get name => const {
     // SettingsKeys.HasUserSeenIntro: 'has-user-seen-intro',
@@ -689,5 +707,11 @@ enum SettingsKeys {
     SettingsKeys.ChatTtsVoices: 'chat-tts-voices',
     SettingsKeys.ActivityKickRelay: 'activity-kick-relay',
     SettingsKeys.ActivityChatTabSegment: 'activity-chat-tab-segment',
+    SettingsKeys.SceneGridColumns: 'scene-grid-columns',
+    SettingsKeys.SceneSwitchProtection: 'scene-switch-protection',
+    SettingsKeys.SceneCustomOrder: 'scene-custom-order',
+    SettingsKeys.SceneCustomizations: 'scene-customizations',
+    SettingsKeys.SceneThumbnailsEnabled: 'scene-thumbnails-enabled',
+    SettingsKeys.SceneLandscapeMultiView: 'scene-landscape-multi-view',
   }[this]!;
 }

@@ -17,11 +17,14 @@ import '../../shared/dialogs/confirmation.dart';
 import '../../stores/shared/network.dart';
 import '../../stores/views/canvas_view.dart';
 import '../../stores/views/dashboard.dart';
+import '../../stores/views/scene_thumbnail_service.dart';
 import '../../types/enums/hive_keys.dart';
 import '../../types/enums/settings_keys.dart';
 import '../../utils/modal_handler.dart';
 import '../../utils/routing_helper.dart';
+import '../../utils/scene_customization_helper.dart';
 import '../../utils/styling_helper.dart';
+import 'widgets/landscape_multi_view/landscape_multi_view.dart';
 import 'widgets/dialogs/save_edit_connection.dart';
 import 'widgets/command_failure_toast.dart';
 import 'widgets/reconnect_toast.dart';
@@ -88,6 +91,10 @@ class _DashboardViewState extends State<DashboardView>
     GetIt.instance.resetLazySingleton<CanvasViewStore>();
     GetIt.instance<CanvasViewStore>().init();
 
+    if (GetIt.instance.isRegistered<SceneThumbnailService>()) {
+      GetIt.instance.resetLazySingleton<SceneThumbnailService>();
+    }
+
     when(
       (_) =>
           GetIt.instance<NetworkStore>().activeSession!.connection.name == null,
@@ -153,6 +160,10 @@ class _DashboardViewState extends State<DashboardView>
     _connectivitySubscription?.cancel();
     GetIt.instance<DashboardStore>().disposeListeners();
     GetIt.instance<CanvasViewStore>().dispose();
+    if (GetIt.instance.isRegistered<SceneThumbnailService>() &&
+        GetIt.instance.checkLazySingletonInstanceExists<SceneThumbnailService>()) {
+      GetIt.instance<SceneThumbnailService>().stop();
+    }
     super.dispose();
   }
 
@@ -178,6 +189,37 @@ class _DashboardViewState extends State<DashboardView>
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
+    if (isLandscape && SceneCustomizationHelper.isLandscapeMultiViewEnabled()) {
+      return ThemedCupertinoScaffold(
+        body: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            const LandscapeMultiView(),
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 8,
+              child: Align(
+                alignment: Alignment.center,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      ReconnectToast(),
+                      SizedBox(height: AppSpacing.sm),
+                      CommandFailureToast(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return ThemedCupertinoScaffold(
       body: Stack(
         alignment: Alignment.topCenter,

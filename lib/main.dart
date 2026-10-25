@@ -36,6 +36,7 @@ import 'stores/views/home.dart';
 import 'stores/views/intro.dart';
 import 'stores/views/canvas_view.dart';
 import 'stores/views/chat_history.dart';
+import 'stores/views/scene_thumbnail_service.dart';
 import 'stores/views/chat_tts.dart';
 import 'stores/views/combined_chat.dart';
 import 'stores/views/activity.dart';
@@ -160,6 +161,10 @@ void _initializeStores() {
   GetIt.instance.registerLazySingleton<CanvasViewStore>(
     () => CanvasViewStore(),
     dispose: (store) => store.dispose(),
+  );
+  GetIt.instance.registerLazySingleton<SceneThumbnailService>(
+    () => SceneThumbnailService(),
+    dispose: (service) => service.stop(),
   );
   GetIt.instance.registerLazySingleton<StatisticsStore>(
     () => StatisticsStore(),

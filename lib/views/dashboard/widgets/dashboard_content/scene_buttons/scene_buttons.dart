@@ -10,16 +10,19 @@ import '../../../../../shared/general/hive_builder.dart';
 import '../../../../../stores/shared/network.dart';
 import '../../../../../stores/views/canvas_view.dart';
 import '../../../../../stores/views/dashboard.dart';
+import '../../../../../stores/views/scene_thumbnail_service.dart';
 import '../../../../../types/classes/api/scene.dart';
 import '../../../../../types/enums/hive_keys.dart';
+import '../../../../../types/enums/settings_keys.dart';
+import '../../../../../utils/scene_customization_helper.dart';
 import '../canvas/canvas_scene_buttons.dart';
-import 'scene_button.dart';
+import 'scene_reorder_sheet.dart';
+import 'stream_deck_scene_button.dart';
 
 enum SceneButtonsMode { wrap, horizontalScroll }
 
 class SceneButtons extends StatelessWidget {
   final double size;
-
   final SceneButtonsMode mode;
 
   const SceneButtons({
@@ -28,142 +31,270 @@ class SceneButtons extends StatelessWidget {
     this.mode = SceneButtonsMode.wrap,
   });
 
+  void _openReorderSheet(BuildContext context, List<String> scenes) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => SceneReorderSheet(scenes: scenes),
+    );
+  }
+
+  void _showColumnsPicker(BuildContext context, Box<dynamic> settingsBox) {
+    final current = SceneCustomizationHelper.getGridColumns();
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('Grid Columns'),
+        message: const Text('Select how many scene buttons appear per row'),
+        actions: [
+          CupertinoActionSheetAction(
+            isDefaultAction: current == 0,
+            onPressed: () {
+              settingsBox.put(SettingsKeys.SceneGridColumns.name, 0);
+              Navigator.pop(context);
+            },
+            child: const Text('Auto-fit'),
+          ),
+          for (int cols = 2; cols <= 5; cols++)
+            CupertinoActionSheetAction(
+              isDefaultAction: current == cols,
+              onPressed: () {
+                settingsBox.put(SettingsKeys.SceneGridColumns.name, cols);
+                Navigator.pop(context);
+              },
+              child: Text('$cols Columns'),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          isDestructiveAction: true,
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     DashboardStore dashboardStore = GetIt.instance<DashboardStore>();
     NetworkStore networkStore = GetIt.instance<NetworkStore>();
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        double size = this.size;
-        double buttonSizeToFitThree =
-            (constraints.maxWidth - 4 * AppSpacing.lg) / 3;
+    return HiveBuilder<dynamic>(
+      hiveKey: HiveKeys.Settings,
+      rebuildKeys: const [
+        SettingsKeys.SceneGridColumns,
+        SettingsKeys.SceneCustomOrder,
+        SettingsKeys.SceneCustomizations,
+        SettingsKeys.SceneSwitchProtection,
+        SettingsKeys.SceneThumbnailsEnabled,
+      ],
+      builder: (context, settingsBox, child) => HiveBuilder<HiddenScene>(
+        hiveKey: HiveKeys.HiddenScene,
+        builder: (context, hiddenScenesBox, child) => Observer(
+          builder: (context) {
+            /// Another OBS canvas is viewed: its scenes instead
+            final CanvasViewStore? canvasStore = canvasViewStoreOrNull();
+            if (canvasStore != null && canvasStore.isViewingOtherCanvas) {
+              return CanvasSceneButtons(
+                canvasStore: canvasStore,
+                size: this.size,
+                mode: this.mode,
+              );
+            }
 
-        size = buttonSizeToFitThree < size ? buttonSizeToFitThree : size;
+            Iterable<Scene>? rawScenes = dashboardStore.scenes;
+            List<HiddenScene> hiddenScenes = [];
 
-        return HiveBuilder<HiddenScene>(
-          hiveKey: HiveKeys.HiddenScene,
-          builder: (context, hiddenScenesBox, child) => Observer(
-            builder: (context) {
-              /// Another OBS canvas is viewed: its scenes instead (picked
-              /// for viewing, no live switch - see [CanvasViewStore])
-              final CanvasViewStore? canvasStore = canvasViewStoreOrNull();
-              if (canvasStore != null && canvasStore.isViewingOtherCanvas) {
-                return CanvasSceneButtons(
-                  canvasStore: canvasStore,
-                  size: size,
-                  mode: this.mode,
-                );
-              }
-
-              Iterable<Scene>? visibleScenes = dashboardStore.scenes;
-              List<HiddenScene> hiddenScenes = [];
-
-              if (networkStore.activeSession != null) {
-                visibleScenes?.forEach(
-                  (scene) => hiddenScenes.addAll(
-                    hiddenScenesBox.values.where(
-                      (hiddenSceneInBox) => hiddenSceneInBox.isScene(
-                        scene.sceneName,
-                        networkStore.activeSession?.connection.name,
-                        networkStore.activeSession?.connection.host,
-                      ),
-                      // {
-                      //   bool isHiddenScene = hiddenSceneInBox.sceneName == scene.name;
-
-                      //   if (isHiddenScene) {
-                      //     if (networkStore.activeSession!.connection.name != null &&
-                      //         hiddenSceneInBox.connectionName != null) {
-                      //       isHiddenScene =
-                      //           networkStore.activeSession!.connection.name ==
-                      //               hiddenSceneInBox.connectionName;
-                      //     } else {
-                      //       isHiddenScene =
-                      //           networkStore.activeSession!.connection.host ==
-                      //               hiddenSceneInBox.host;
-                      //     }
-                      //   }
-
-                      //   return isHiddenScene;
-                      // }
+            if (networkStore.activeSession != null && rawScenes != null) {
+              for (final scene in rawScenes) {
+                hiddenScenes.addAll(
+                  hiddenScenesBox.values.where(
+                    (hiddenSceneInBox) => hiddenSceneInBox.isScene(
+                      scene.sceneName,
+                      networkStore.activeSession?.connection.name,
+                      networkStore.activeSession?.connection.host,
                     ),
                   ),
                 );
               }
+            }
 
-              if (!dashboardStore.editSceneVisibility) {
-                visibleScenes = visibleScenes?.where(
-                  (scene) => hiddenScenes.every(
-                    (hiddenScene) => scene.sceneName != hiddenScene.sceneName,
-                  ),
-                );
+            if (!dashboardStore.editSceneVisibility && rawScenes != null) {
+              rawScenes = rawScenes.where(
+                (scene) => hiddenScenes.every(
+                  (hiddenScene) => scene.sceneName != hiddenScene.sceneName,
+                ),
+              );
+            }
+
+            if (rawScenes == null || rawScenes.isEmpty) {
+              return const SceneButtonsPlaceholder(
+                text: 'No Scenes available',
+              );
+            }
+
+            // Apply custom scene ordering
+            final customOrder = SceneCustomizationHelper.getCustomOrder();
+            final List<Scene> sortedScenes = List.from(rawScenes);
+            if (customOrder.isNotEmpty) {
+              sortedScenes.sort((a, b) {
+                final indexA = customOrder.indexOf(a.sceneName);
+                final indexB = customOrder.indexOf(b.sceneName);
+                if (indexA == -1 && indexB == -1) return 0;
+                if (indexA == -1) return 1;
+                if (indexB == -1) return -1;
+                return indexA.compareTo(indexB);
+              });
+            }
+
+            // Update live thumbnail service with visible scenes
+            final sceneNames = sortedScenes.map((s) => s.sceneName).toList();
+            if (GetIt.instance.isRegistered<SceneThumbnailService>()) {
+              final thumbService = GetIt.instance<SceneThumbnailService>();
+              if (!thumbService.isRunning) {
+                thumbService.start(sceneNames);
+              } else {
+                thumbService.updateScenes(sceneNames);
               }
+            }
 
-              final List<Widget>? sceneButtons = visibleScenes?.indexed.map((
-                entry,
-              ) {
-                final int index = entry.$1;
-                final Scene scene = entry.$2;
+            final configuredColumns = SceneCustomizationHelper.getGridColumns();
 
-                HiddenScene? hiddenScene;
-                try {
-                  hiddenScene = hiddenScenes.firstWhere(
-                    (element) => element.sceneName == scene.sceneName,
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                double buttonWidth;
+                double buttonHeight;
+
+                if (configuredColumns > 0) {
+                  final spacing = AppSpacing.md;
+                  final availableWidth = constraints.maxWidth - (spacing * (configuredColumns - 1));
+                  buttonWidth = availableWidth / configuredColumns;
+                  buttonHeight = buttonWidth * 0.82; // Stream Deck 16:13 ratio
+                } else {
+                  // Auto-fit responsive: 3 columns on phone, more on wider displays
+                  final cols = constraints.maxWidth > 600
+                      ? (constraints.maxWidth / 140).floor()
+                      : 3;
+                  final spacing = AppSpacing.md;
+                  final availableWidth = constraints.maxWidth - (spacing * (cols - 1));
+                  buttonWidth = availableWidth / cols;
+                  buttonHeight = buttonWidth * 0.82;
+                }
+
+                // Minimum button height clamp
+                if (buttonHeight < 75.0) buttonHeight = 75.0;
+
+                final sceneButtons = sortedScenes.indexed.map((entry) {
+                  final int index = entry.$1;
+                  final Scene scene = entry.$2;
+
+                  HiddenScene? hiddenScene;
+                  try {
+                    hiddenScene = hiddenScenes.firstWhere(
+                      (element) => element.sceneName == scene.sceneName,
+                    );
+                  } catch (_) {}
+
+                  return StaggeredEntrance(
+                    index: index,
+                    scaleFrom: 0.985,
+                    child: StreamDeckSceneButton(
+                      scene: scene,
+                      height: buttonHeight,
+                      width: buttonWidth,
+                      visible: hiddenScene == null,
+                      onVisibilityTap: () {
+                        if (hiddenScene != null) {
+                          hiddenScene.delete();
+                        } else {
+                          final newHidden = HiddenScene(
+                            scene.sceneName,
+                            networkStore.activeSession!.connection.name,
+                            networkStore.activeSession!.connection.host,
+                          );
+                          Hive.box<HiddenScene>(
+                            HiveKeys.HiddenScene.name,
+                          ).add(newHidden);
+                        }
+                      },
+                    ),
                   );
-                } catch (e) {}
+                }).toList();
 
-                return StaggeredEntrance(
-                  index: index,
-                  scaleFrom: 0.985,
-                  child: SceneButton(
-                    scene: scene,
-                    height: size,
-                    width: size,
-                    visible: hiddenScene == null,
-                    onVisibilityTap: () {
-                      if (hiddenScene != null) {
-                        hiddenScene!.delete();
-                      } else {
-                        hiddenScene = HiddenScene(
-                          scene.sceneName,
-                          networkStore.activeSession!.connection.name,
-                          networkStore.activeSession!.connection.host,
-                        );
-
-                        Hive.box<HiddenScene>(
-                          HiveKeys.HiddenScene.name,
-                        ).add(hiddenScene!);
-                      }
-                    },
-                  ),
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Toolbar for Reorder and Columns
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          // Reorder Button
+                          CupertinoButton(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            minimumSize: Size.zero,
+                            onPressed: () => _openReorderSheet(context, sceneNames),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.swap_vert_rounded, size: 16),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Reorder',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Columns Selector Button
+                          CupertinoButton(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            minimumSize: Size.zero,
+                            onPressed: () => _showColumnsPicker(context, settingsBox),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(CupertinoIcons.square_grid_2x2, size: 15),
+                                const SizedBox(width: 4),
+                                Text(
+                                  configuredColumns == 0 ? 'Auto' : '${configuredColumns}x',
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Buttons grid
+                    Wrap(
+                      runSpacing: AppSpacing.md,
+                      spacing: AppSpacing.md,
+                      children: sceneButtons,
+                    ),
+                  ],
                 );
-              }).toList();
-
-              if (sceneButtons == null || sceneButtons.isEmpty) {
-                return const SceneButtonsPlaceholder(
-                  text: 'No Scenes available',
-                );
-              }
-
-              return sceneButtonsLayout(this.mode, this.size, sceneButtons);
-            },
-          ),
-        );
-      },
+              },
+            );
+          },
+        ),
+      ),
     );
   }
 }
 
-/// Wrap / horizontal-scroll arrangement shared by the program scene buttons
-/// and the ones of another canvas ([CanvasSceneButtons])
+/// Wrap / horizontal-scroll arrangement shared by canvas scene buttons
 Widget sceneButtonsLayout(
   SceneButtonsMode mode,
   double rowSize,
   List<Widget> sceneButtons,
 ) => switch (mode) {
   SceneButtonsMode.wrap => Wrap(
-    runSpacing: AppSpacing.lg,
-    spacing: AppSpacing.lg,
+    runSpacing: AppSpacing.md,
+    spacing: AppSpacing.md,
     children: sceneButtons,
   ),
   SceneButtonsMode.horizontalScroll => Builder(

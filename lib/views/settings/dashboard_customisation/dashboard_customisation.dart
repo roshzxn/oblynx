@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:obs_blade/utils/routing_helper.dart';
 
 import '../../../shared/design/design.dart';
@@ -248,7 +249,233 @@ class DashboardCustomisationView extends StatelessWidget {
                 ],
               ),
             ),
+            StaggeredEntrance(
+              scaleFrom: 0.985,
+              index: 2,
+              child: ActionBlock(
+                title: 'Scene Switcher & Stream Deck',
+                blockEntries: [
+                  BlockEntry(
+                    leading: CupertinoIcons.photo_on_rectangle,
+                    leadingSize: 26.0,
+                    title: 'Live Thumbnails',
+                    help:
+                        'Displays live visual screenshot snapshots from OBS directly on scene buttons.',
+                    trailing: BaseAdaptiveSwitch(
+                      value: settingsBox.get(
+                        SettingsKeys.SceneThumbnailsEnabled.name,
+                        defaultValue: true,
+                      ),
+                      onChanged: (val) {
+                        settingsBox.put(
+                          SettingsKeys.SceneThumbnailsEnabled.name,
+                          val,
+                        );
+                      },
+                    ),
+                  ),
+                  BlockEntry(
+                    leading: CupertinoIcons.rectangle_split_3x1,
+                    leadingSize: 26.0,
+                    title: 'Landscape Multi-View',
+                    help:
+                        'Automatically hides navigation controls and headers in landscape mode to display a full-screen Multi-View switcher with live previews and a floating blur navigation bar.',
+                    trailing: BaseAdaptiveSwitch(
+                      value: settingsBox.get(
+                        SettingsKeys.SceneLandscapeMultiView.name,
+                        defaultValue: true,
+                      ),
+                      onChanged: (val) {
+                        settingsBox.put(
+                          SettingsKeys.SceneLandscapeMultiView.name,
+                          val,
+                        );
+                      },
+                    ),
+                  ),
+                  BlockEntry(
+                    leading: CupertinoIcons.shield_fill,
+                    leadingSize: 26.0,
+                    title: 'Switch Protection',
+                    help:
+                        'Require single-tap, double-tap, long-press, or a confirmation dialog before switching the live program scene.',
+                    trailing: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 32),
+                      onPressed: () => _showProtectionPicker(context, settingsBox),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _protectionLabel(
+                              settingsBox.get(
+                                SettingsKeys.SceneSwitchProtection.name,
+                                defaultValue: 'singleTap',
+                              ),
+                            ),
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .extension<AppTextColors>()!
+                                  .textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            CupertinoIcons.chevron_right,
+                            size: 14,
+                            color: Theme.of(context)
+                                .extension<AppTextColors>()!
+                                .textTertiary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  BlockEntry(
+                    leading: CupertinoIcons.square_grid_2x2,
+                    leadingSize: 26.0,
+                    title: 'Grid Columns',
+                    help:
+                        'Number of columns for scene buttons on the dashboard (Auto, 2, 3, 4, 5).',
+                    trailing: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 32),
+                      onPressed: () => _showColumnsPicker(context, settingsBox),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            settingsBox.get(
+                                      SettingsKeys.SceneGridColumns.name,
+                                      defaultValue: 0,
+                                    ) ==
+                                    0
+                                ? 'Auto-fit'
+                                : '${settingsBox.get(SettingsKeys.SceneGridColumns.name)} Columns',
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .extension<AppTextColors>()!
+                                  .textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            CupertinoIcons.chevron_right,
+                            size: 14,
+                            color: Theme.of(context)
+                                .extension<AppTextColors>()!
+                                .textTertiary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  static String _protectionLabel(dynamic val) => switch (val) {
+    'doubleTap' => 'Double Tap',
+    'longPress' => 'Long Press',
+    'confirm' => 'Confirmation',
+    _ => 'Single Tap',
+  };
+
+  void _showProtectionPicker(BuildContext context, Box<dynamic> settingsBox) {
+    final current = settingsBox.get(
+      SettingsKeys.SceneSwitchProtection.name,
+      defaultValue: 'singleTap',
+    ) as String;
+
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('Accidental Switch Protection'),
+        message: const Text('Choose gesture required to switch live scenes'),
+        actions: [
+          CupertinoActionSheetAction(
+            isDefaultAction: current == 'singleTap',
+            onPressed: () {
+              settingsBox.put(SettingsKeys.SceneSwitchProtection.name, 'singleTap');
+              Navigator.pop(context);
+            },
+            child: const Text('Single Tap (Immediate)'),
+          ),
+          CupertinoActionSheetAction(
+            isDefaultAction: current == 'doubleTap',
+            onPressed: () {
+              settingsBox.put(SettingsKeys.SceneSwitchProtection.name, 'doubleTap');
+              Navigator.pop(context);
+            },
+            child: const Text('Double Tap (Safety Tap)'),
+          ),
+          CupertinoActionSheetAction(
+            isDefaultAction: current == 'longPress',
+            onPressed: () {
+              settingsBox.put(SettingsKeys.SceneSwitchProtection.name, 'longPress');
+              Navigator.pop(context);
+            },
+            child: const Text('Long Press (Hold 500ms)'),
+          ),
+          CupertinoActionSheetAction(
+            isDefaultAction: current == 'confirm',
+            onPressed: () {
+              settingsBox.put(SettingsKeys.SceneSwitchProtection.name, 'confirm');
+              Navigator.pop(context);
+            },
+            child: const Text('Confirmation Dialog'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          isDestructiveAction: true,
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+      ),
+    );
+  }
+
+  void _showColumnsPicker(BuildContext context, Box<dynamic> settingsBox) {
+    final current = settingsBox.get(
+      SettingsKeys.SceneGridColumns.name,
+      defaultValue: 0,
+    ) as int;
+
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('Grid Columns'),
+        message: const Text('Select how many scene buttons appear per row'),
+        actions: [
+          CupertinoActionSheetAction(
+            isDefaultAction: current == 0,
+            onPressed: () {
+              settingsBox.put(SettingsKeys.SceneGridColumns.name, 0);
+              Navigator.pop(context);
+            },
+            child: const Text('Auto-fit'),
+          ),
+          for (int cols = 2; cols <= 5; cols++)
+            CupertinoActionSheetAction(
+              isDefaultAction: current == cols,
+              onPressed: () {
+                settingsBox.put(SettingsKeys.SceneGridColumns.name, cols);
+                Navigator.pop(context);
+              },
+              child: Text('$cols Columns'),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          isDestructiveAction: true,
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
         ),
       ),
     );
