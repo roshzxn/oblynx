@@ -1,6 +1,3 @@
-/// Buy Me a Coffee page - the FOSS build's Tip Jar (no in-app purchases
-/// there), same link as the README and F-Droid's `Donate:` field.
-final Uri kBuyMeACoffeeUri = Uri.parse('https://www.buymeacoffee.com/Kounex');
 
 /// True for the FOSS build (GitHub APK + F-Droid). That build has no
 /// store SDKs: `tool/foss/prepare.sh` removes `in_app_purchase` /

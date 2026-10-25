@@ -123,16 +123,7 @@ dart run build_runner build --delete-conflicting-outputs
 
 ## Feedback
 
-Found a bug or have an idea? [Open an issue](https://github.com/Kounex/obs_blade/issues) or write to **contact@kounex.com**.
-
-## Support
-
-The core of OBS Blade stays free, with no ads. If it helps your streams, getting **Pro** or leaving a tip in the app is the best way to keep it going. You can also support it here:
-
-<p>
-  <a href="https://www.buymeacoffee.com/Kounex"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="41" width="174"></a>&nbsp;
-  <a href="https://paypal.me/Kounex"><img src="docs/readme/paypal-me-logo.png" alt="PayPal.Me" height="41" width="174"></a>
-</p>
+Found a bug or have an idea? Please open an issue on GitHub.
 
 ## License
 

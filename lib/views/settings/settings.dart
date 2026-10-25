@@ -8,15 +8,12 @@ import '../../shared/general/hive_builder.dart';
 import '../../shared/general/themed/cupertino_sliver_navigation_bar.dart';
 import '../../types/enums/hive_keys.dart';
 import '../../types/enums/settings_keys.dart';
-import '../../utils/build_flavor.dart';
 import '../../utils/legal_links.dart';
 import '../../utils/wake_lock_helper.dart';
-import '../../utils/modal_handler.dart';
 import '../../utils/routing_helper.dart';
 import '../../utils/styling_helper.dart';
 import 'widgets/action_block.dart/action_block.dart';
 import 'widgets/action_block.dart/block_entry.dart';
-import 'widgets/support_dialog/support_dialog.dart';
 import 'widgets/version_stamp.dart';
 
 class SettingsView extends StatelessWidget {
@@ -224,21 +221,19 @@ class SettingsView extends StatelessWidget {
                   child: ActionBlock(
                     title: 'Theme',
                     blockEntries: [
-                      /// Custom themes are Pro - not in the FOSS build
-                      if (!kFoss)
-                        BlockEntry(
-                          leading: CupertinoIcons.lab_flask_solid,
-                          title: 'Custom Theme',
-                          navigateTo: SettingsTabRoutingKeys.CustomTheme,
-                          navigateToResult: Text(
-                            settingsBox.get(
-                                  SettingsKeys.CustomTheme.name,
-                                  defaultValue: false,
-                                )
-                                ? 'Active'
-                                : 'Inactive',
-                          ),
+                      BlockEntry(
+                        leading: CupertinoIcons.lab_flask_solid,
+                        title: 'Custom Theme',
+                        navigateTo: SettingsTabRoutingKeys.CustomTheme,
+                        navigateToResult: Text(
+                          settingsBox.get(
+                                SettingsKeys.CustomTheme.name,
+                                defaultValue: false,
+                              )
+                              ? 'Active'
+                              : 'Inactive',
                         ),
+                      ),
                       BlockEntry(
                         leading: CupertinoIcons.moon_circle_fill,
                         leadingSize: 30.0,
@@ -355,54 +350,16 @@ class SettingsView extends StatelessWidget {
                     ],
                   ),
                 ),
-                StaggeredEntrance(
-                  scaleFrom: 0.985,
-                  index: 4,
-                  child: ActionBlock(
-                    title: 'Support',
-                    descriptionWidget: Center(
-                      child: VersionStamp(
-                        style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                          color: Theme.of(
-                            context,
-                          ).extension<AppTextColors>()!.textTertiary,
-                        ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                  child: Center(
+                    child: VersionStamp(
+                      style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                        color: Theme.of(
+                          context,
+                        ).extension<AppTextColors>()!.textTertiary,
                       ),
                     ),
-                    blockEntries: [
-                      if (!kFoss)
-                        BlockEntry(
-                          leading: CupertinoIcons.bolt_fill,
-                          title: 'OBS Blade Pro',
-                          navigateTo: SettingsTabRoutingKeys.Pro,
-                          navigateToResult: Text(
-                            (settingsBox.get(
-                                      SettingsKeys.BoughtPro.name,
-                                      defaultValue: false,
-                                    )
-                                    as bool)
-                                ? 'Active'
-                                : 'Inactive',
-                          ),
-                        ),
-                      BlockEntry(
-                        leading: CupertinoIcons.gift_fill,
-                        title: 'Tip Jar',
-
-                        /// FOSS: no in-app purchases - Buy Me a Coffee
-                        /// instead (opened like the legal pages)
-                        onTap: kFoss
-                            ? () => openLegalPage(context, kBuyMeACoffeeUri)
-                            : () => ModalHandler.showBaseDialog(
-                                context: context,
-                                barrierDismissible: true,
-                                dialogWidget: const SupportDialog(
-                                  title: 'Tips',
-                                  icon: CupertinoIcons.gift_fill,
-                                ),
-                              ),
-                      ),
-                    ],
                   ),
                 ),
               ],

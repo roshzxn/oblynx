@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 import 'package:hive_ce/hive.dart';
 
 import '../../../shared/design/design.dart';
@@ -15,20 +14,12 @@ import '../../../types/enums/hive_keys.dart';
 import '../../../types/enums/settings_keys.dart';
 import '../../../utils/built_in_themes.dart';
 import '../../../utils/modal_handler.dart';
-import '../../../utils/routing_helper.dart';
 import 'widgets/add_edit_theme/add_edit_theme.dart';
 import 'widgets/custom_theme_list/custom_theme_list.dart';
 
-/// Custom themes are unlocked for legacy blacksmith owners (offline-
-/// friendly Hive flag — blacksmith is no longer sold but its restore path
-/// is kept) and for Pro ([ProStore.isPro], live mid-session). Blacksmith
-/// is intentionally NOT folded into the Pro entitlement — the two unlocks
-/// stand alone.
+/// Custom themes are free and unlocked for all users.
 @visibleForTesting
-bool customThemesUnlocked(Box<dynamic> settingsBox, {ProStore? proStore}) =>
-    (settingsBox.get(SettingsKeys.BoughtBlacksmith.name, defaultValue: false)
-        as bool) ||
-    (proStore ?? GetIt.instance<ProStore>()).isPro;
+bool customThemesUnlocked(Box<dynamic> settingsBox, {ProStore? proStore}) => true;
 
 class CustomThemeView extends StatefulWidget {
   const CustomThemeView({super.key});
@@ -39,16 +30,11 @@ class CustomThemeView extends StatefulWidget {
 
 class _CustomThemeViewState extends State<CustomThemeView> {
   void _openAddTheme(BuildContext context, {required bool unlocked}) {
-    if (unlocked) {
-      ModalHandler.showBaseCupertinoBottomSheet(
-        context: context,
-        modalWidgetBuilder: (context, scrollController) =>
-            AddEditTheme(scrollController: scrollController),
-      );
-    } else {
-      /// Blacksmith is no longer sold — the upsell is the Pro paywall.
-      Navigator.of(context).pushNamed(SettingsTabRoutingKeys.Pro.route);
-    }
+    ModalHandler.showBaseCupertinoBottomSheet(
+      context: context,
+      modalWidgetBuilder: (context, scrollController) =>
+          AddEditTheme(scrollController: scrollController),
+    );
   }
 
   @override

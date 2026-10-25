@@ -131,13 +131,12 @@ class FAQView extends StatelessWidget {
                             ],
                     ),
                   ),
-                  if (!kFoss) SizedBox(height: AppSpacing.xxl),
-                  if (!kFoss)
-                    FAQBlock(
-                      heading: 'What does OBS Blade Pro unlock?',
-                      text:
-                          'Every chat in one place - native Twitch, Kick and YouTube chat, on its own or combined, with emotes, badges and smarter chat tools. Never miss a supporter - an activity feed for your follows, subs, cheers, Super Chats and KICKs. Hear your chat read out loud, moderate from your pocket and design your own themes. Controlling OBS - scenes, sources, audio, stream, recording, stats - and the web chats stay free, forever. Pro is monthly, yearly or a one-time lifetime unlock (Settings → OBS Blade Pro), and you can cancel anytime in your store account.',
-                    ),
+                  SizedBox(height: AppSpacing.xxl),
+                  FAQBlock(
+                    heading: 'Are all features free to use?',
+                    text:
+                        'Yes! All features in OBS Blade—including native Twitch, Kick, and YouTube chat, combined multi-platform feeds, custom themes, emotes, badges, activity feed, text-to-speech, and OBS controls—are 100% free and open source.',
+                  ),
                   SizedBox(height: AppSpacing.xxl),
                   FAQBlock(
                     heading: 'When will feature XY be available?',

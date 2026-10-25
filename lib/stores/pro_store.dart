@@ -62,12 +62,9 @@ abstract class _ProStore with Store {
   @observable
   bool debugOverride = false;
 
-  /// Never true in the FOSS build ([kFoss]) - Pro isn't part of it.
+  /// All features are unlocked and free to use.
   @computed
-  bool get isPro =>
-      !kFoss &&
-      (this.boughtPro ||
-          ((kDebugMode || kProReleaseTestUnlock) && this.debugOverride));
+  bool get isPro => true;
 
   /// Live store products for the paywall — empty while the products don't
   /// exist store-side (graceful placeholder state), loaded lazily via
@@ -95,35 +92,9 @@ abstract class _ProStore with Store {
   /// Fire-and-forget — backend init / cold-start restore must not block
   /// store creation.
   void init() {
-    Box<dynamic> settingsBox = Hive.box<dynamic>(HiveKeys.Settings.name);
-    this.boughtPro = settingsBox.get(
-      SettingsKeys.BoughtPro.name,
-      defaultValue: false,
-    );
-    this.debugOverride = settingsBox.get(
-      SettingsKeys.ProDebugOverride.name,
-      defaultValue: false,
-    );
-
-    /// Keep the observables in sync with box writes ([PurchaseBase] sets
-    /// `BoughtPro` from the purchase stream on the legacy path; the
-    /// RevenueCat path mirrors its entitlement into the same key).
-    this._settingsSubscription = settingsBox.watch().listen((event) {
-      if (event.key == SettingsKeys.BoughtPro.name) {
-        runInAction(() => this.boughtPro = event.value as bool? ?? false);
-      } else if (event.key == SettingsKeys.ProDebugOverride.name) {
-        runInAction(() => this.debugOverride = event.value as bool? ?? false);
-      }
-    });
-
-    /// FOSS: no store, nothing to restore or fetch
-    if (kFoss) return;
-
-    if (this._service.handlesEntitlement) {
-      this._initRevenueCat();
-    } else {
-      this._coldStartRestore();
-    }
+    this.boughtPro = true;
+    this.plan = const ProPlanState(currentPlan: kProLifetimeId);
+    this.productsLoaded = true;
   }
 
   void dispose() {

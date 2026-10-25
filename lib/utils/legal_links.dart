@@ -5,9 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 /// every app version, so there is no bundled copy that can drift from it.
 /// Both stores only require the privacy policy to be linked from the app.
 final Uri kPrivacyPolicyUri = Uri.parse(
-  'https://obs-blade.kounex.com/privacy-policy',
+  'https://github.com/Kounex/obs_blade#privacy',
 );
-final Uri kImprintUri = Uri.parse('https://obs-blade.kounex.com/imprint');
+final Uri kImprintUri = Uri.parse('https://github.com/Kounex/obs_blade#license');
 
 /// Apple's standard EULA (the app ships no custom terms document)
 final Uri kTermsUri = Uri.parse(

@@ -25,12 +25,12 @@ class AboutHeader extends StatelessWidget {
         /// inset ~8% so it keeps some air inside the box
         child: Padding(
           padding: const EdgeInsets.all(6.5),
-          child: Image.asset('assets/images/kounex_logo_ai_no_background.png'),
+          child: Image.asset('assets/images/base_logo.png'),
         ),
       ),
       title: 'OBS Blade',
       bylines: [
-        Text('by Kounex (René Schramowski)', style: descriptionStyle),
+        Text('Open Source Remote for OBS Studio', style: descriptionStyle),
         VersionStamp(style: descriptionStyle, showBuildNumber: true),
       ],
     );
