@@ -41,6 +41,7 @@ class _StreamDeckSceneButtonState extends State<StreamDeckSceneButton>
   bool _tapArmed = false;
   Timer? _armTimer;
   late AnimationController _holdController;
+  DateTime? _lastStudioTapTime;
 
   @override
   void initState() {
@@ -86,8 +87,28 @@ class _StreamDeckSceneButtonState extends State<StreamDeckSceneButton>
       return;
     }
 
-    // In Studio Mode, preview switches immediately without accidental protection
+    // In Studio Mode, single-tap switches preview immediately, and double-tap executes quick transition
     if (dashboardStore.studioMode) {
+      final now = DateTime.now();
+      final isDoubleTap = _lastStudioTapTime != null &&
+          now.difference(_lastStudioTapTime!).inMilliseconds < 450;
+      _lastStudioTapTime = now;
+
+      if (isDoubleTap) {
+        HapticFeedback.heavyImpact();
+        dashboardStore.setStudioModePreviewSceneName(widget.scene.sceneName);
+        dashboardStore.sendMutation(
+          RequestType.SetCurrentPreviewScene,
+          fields: {'sceneName': widget.scene.sceneName},
+          label: 'Preview scene switch',
+        );
+        dashboardStore.sendMutation(
+          RequestType.TriggerStudioModeTransition,
+          label: 'Quick Transition',
+        );
+        return;
+      }
+
       _triggerSwitch();
       return;
     }

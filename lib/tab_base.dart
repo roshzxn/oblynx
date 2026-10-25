@@ -120,11 +120,109 @@ class _TabBaseState extends State<TabBase> {
     }
   }
 
-  Widget _buildFloatingLandscapeNavBar(BuildContext context, TabsStore tabsStore) {
+  Widget _buildNavBarCapsule(BuildContext context, TabsStore tabsStore) {
     final textColors = Theme.of(context).extension<AppTextColors>()!;
     final accentText = textColors.accentText;
     final tertiaryText = textColors.textTertiary;
 
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(26.0),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
+        child: Container(
+          height: 54.0,
+          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor.withValues(alpha: 0.22),
+            borderRadius: BorderRadius.circular(26.0),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.18),
+              width: 1.0,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.35),
+                blurRadius: 18.0,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: Tabs.values.map((tab) {
+              final isSelected = tabsStore.activeTab == tab;
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  _onTabTapped(tab);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 4.0),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? accentText.withValues(alpha: 0.16)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(18.0),
+                    border: isSelected
+                        ? Border.all(
+                            color: accentText.withValues(alpha: 0.28),
+                            width: 1.0,
+                          )
+                        : Border.all(
+                            color: Colors.transparent,
+                            width: 1.0,
+                          ),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        isSelected ? tab.activeIcon : tab.icon,
+                        size: 20.0,
+                        color: isSelected ? accentText : tertiaryText,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        tab.name,
+                        style: TextStyle(
+                          fontSize: 10.0,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected ? accentText : tertiaryText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFloatingPortraitNavBar(
+    BuildContext context,
+    TabsStore tabsStore,
+  ) {
+    return Positioned(
+      bottom: MediaQuery.paddingOf(context).bottom + 12,
+      left: 0,
+      right: 0,
+      child: Center(
+        child: _buildNavBarCapsule(context, tabsStore),
+      ),
+    );
+  }
+
+  Widget _buildFloatingLandscapeNavBar(
+    BuildContext context,
+    TabsStore tabsStore,
+  ) {
     return Positioned(
       bottom: MediaQuery.paddingOf(context).bottom + 12,
       left: 0,
@@ -141,7 +239,8 @@ class _TabBaseState extends State<TabBase> {
               },
               child: Container(
                 margin: const EdgeInsets.only(bottom: 6),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.40),
                   borderRadius: BorderRadius.circular(12),
@@ -159,65 +258,7 @@ class _TabBaseState extends State<TabBase> {
             ),
 
             // Floating Navigation Bar with BackdropFilter Blur & 20% Opacity
-            ClipRRect(
-              borderRadius: BorderRadius.circular(24.0),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-                child: Container(
-                  height: 52.0,
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor.withValues(alpha: 0.20),
-                    borderRadius: BorderRadius.circular(24.0),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      width: 1.0,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        blurRadius: 16.0,
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: Tabs.values.map((tab) {
-                      final isSelected = tabsStore.activeTab == tab;
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          _onTabTapped(tab);
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                tab.icon,
-                                size: 20.0,
-                                color: isSelected ? accentText : tertiaryText,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                tab.name,
-                                style: TextStyle(
-                                  fontSize: 10.0,
-                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                  color: isSelected ? accentText : tertiaryText,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ),
-            ),
+            _buildNavBarCapsule(context, tabsStore),
           ],
         ),
       ),
@@ -320,52 +361,23 @@ class _TabBaseState extends State<TabBase> {
             ),
           );
 
-          if (!isLandscape) {
-            return bodyContent;
-          }
-
           return Stack(
             fit: StackFit.expand,
             children: [
               bodyContent,
-              if (_landscapeNavOpen)
-                _buildFloatingLandscapeNavBar(context, tabsStore)
+              if (isLandscape)
+                if (_landscapeNavOpen)
+                  _buildFloatingLandscapeNavBar(context, tabsStore)
+                else
+                  _buildLandscapeRestoreButton(context)
               else
-                _buildLandscapeRestoreButton(context),
+                _buildFloatingPortraitNavBar(context, tabsStore),
             ],
           );
         },
       ),
       extendBody: true,
-      bottomNavigationBar: isLandscape
-          ? null
-          : Observer(
-              builder: (context) => GlassBar(
-                contentEdge: GlassBarEdge.top,
-                color: CupertinoTheme.of(context).barBackgroundColor,
-                child: CupertinoTabBar(
-                  backgroundColor: Colors.transparent,
-                  border: const Border(),
-                  activeColor: Theme.of(
-                    context,
-                  ).extension<AppTextColors>()!.accentText,
-                  inactiveColor: Theme.of(
-                    context,
-                  ).extension<AppTextColors>()!.textTertiary,
-                  currentIndex: tabsStore.activeTab.index,
-                  iconSize: 24.0,
-                  onTap: (index) => _onTabTapped(Tabs.values[index]),
-                  items: Tabs.values
-                      .map(
-                        (tab) => BottomNavigationBarItem(
-                          icon: Icon(tab.icon),
-                          label: tab.name,
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-            ),
+      bottomNavigationBar: null,
     );
   }
 }

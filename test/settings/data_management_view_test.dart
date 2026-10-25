@@ -119,9 +119,7 @@ void main() {
     expect(Hive.box<PastRecordData>(HiveKeys.PastRecordData.name), isEmpty);
   });
 
-  testWidgets('Kick Chats clear removes Kick channels + sign-in only', (
-    tester,
-  ) async {
+  testWidgets('chat entries are not shown in Data Management', (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -129,43 +127,8 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 
-    final kickEntry = find.ancestor(
-      of: find.text('Kick Chats'),
-      matching: find.byType(DataEntry),
-    );
-    await tester.ensureVisible(kickEntry);
-    await tester.pumpAndSettle();
-
-    await tester.tap(
-      find.descendant(of: kickEntry, matching: find.byType(BaseButton)),
-    );
-    await tester.pumpAndSettle();
-
-    /// The confirm callback clears Hive boxes (real I/O) - run it in a real
-    /// zone and poll until the clears landed instead of betting on a fixed
-    /// window (a pending write in the fake zone would hang the suite)
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Yes'));
-      await tester.pump();
-      for (var i = 0; i < 250; i++) {
-        if (Hive.box(
-                  HiveKeys.Settings.name,
-                ).get(SettingsKeys.KickUsernames.name) ==
-                null &&
-            Hive.box<KickAuth>(HiveKeys.KickAuth.name).isEmpty) {
-          break;
-        }
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-      }
-    });
-    await tester.pumpAndSettle();
-
-    final settings = Hive.box(HiveKeys.Settings.name);
-    expect(settings.get(SettingsKeys.KickUsernames.name), isNull);
-    expect(settings.get(SettingsKeys.SelectedKickUsername.name), isNull);
-    expect(Hive.box<KickAuth>(HiveKeys.KickAuth.name), isEmpty);
-
-    /// Other platforms untouched
-    expect(settings.get(SettingsKeys.TwitchUsernames.name), ['kounex']);
+    expect(find.text('Twitch Chats'), findsNothing);
+    expect(find.text('YouTube Chats'), findsNothing);
+    expect(find.text('Kick Chats'), findsNothing);
   });
 }

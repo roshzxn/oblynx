@@ -7,7 +7,6 @@ import '../../../shared/general/base/divider.dart';
 import '../../../shared/general/enumeration_block/enumeration_block.dart';
 import '../../../shared/general/enumeration_block/enumeration_entry.dart';
 import '../../../shared/general/transculent_cupertino_navbar_wrapper.dart';
-import '../../../utils/build_flavor.dart';
 import '../widgets/decorative_icon_tile.dart';
 import '../widgets/subpage_header.dart';
 import 'widgets/faq_block.dart';
@@ -112,30 +111,15 @@ class FAQView extends StatelessWidget {
                   ),
                   SizedBox(height: AppSpacing.xxl),
                   FAQBlock(
-                    heading: 'Which chats can I use?',
-                    customBody: EnumerationBlock(
-                      /// FOSS ([kFoss]): WebView only, no Pro
-                      title: kFoss
-                          ? 'Chat has its own tab and also sits next to your controls while you\'re live:'
-                          : 'Chat has its own tab and also sits next to your controls while you\'re live. Two ways to show it:',
-                      entries: kFoss
-                          ? [
-                              'The Twitch, YouTube, Kick or Owncast chat page, embedded as-is',
-                              'Pick the platform and channel in the chat bar',
-                            ]
-                          : [
-                              'WebView (free): the Twitch, YouTube, Kick or Owncast chat page, embedded as-is',
-                              'Native (Pro): Twitch, Kick and YouTube chat built into the app - sign in to write and moderate, and combine them into one timeline',
-                              'Switch between the two with the WebView / Native toggle in the chat bar',
-                              'Native YouTube chat needs your own YouTube API key - the setup sheet in the chat walks you through it',
-                            ],
-                    ),
+                    heading: 'What can I monitor on the OBS Stats tab?',
+                    text:
+                        'The OBS Stats tab provides a comprehensive real-time dashboard of your OBS Studio session: active FPS, frame render time, CPU and RAM usage, free recording storage, detailed frame drop diagnostics (render lag, encoding lag, and network congestion), and live output controls for streaming, recording, virtual camera, and replay buffer.',
                   ),
                   SizedBox(height: AppSpacing.xxl),
                   FAQBlock(
                     heading: 'Are all features free to use?',
                     text:
-                        'Yes! All features in OBS Blade—including native Twitch, Kick, and YouTube chat, combined multi-platform feeds, custom themes, emotes, badges, activity feed, text-to-speech, and OBS controls—are 100% free and open source.',
+                        'Yes! All features in OBS Blade—including stream deck scene buttons, live thumbnail previews, real-time performance monitoring, custom themes, and full OBS controls—are 100% free and open source.',
                   ),
                   SizedBox(height: AppSpacing.xxl),
                   FAQBlock(

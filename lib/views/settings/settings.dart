@@ -44,7 +44,7 @@ class SettingsView extends StatelessWidget {
                         leading: CupertinoIcons.device_phone_portrait,
                         title: 'Wake Lock',
                         help:
-                            'Keeps the screen on while OBS Blade is open, so the dashboard and chat stay visible. When off, the auto-lock time from your phone settings applies as usual.',
+                            'Keeps the screen on while OBS Blade is open, so the dashboard stays visible. When off, the auto-lock time from your phone settings applies as usual.',
                         trailing: BaseAdaptiveSwitch(
                           value: settingsBox.get(
                             SettingsKeys.WakeLock.name,
@@ -134,7 +134,7 @@ class SettingsView extends StatelessWidget {
                         leadingSize: 28.0,
                         title: 'Streaming Mode',
                         help:
-                            'Changes the whole layout of the dashboard to focus on scene preview and chat. Better to keep an overview of the most important part while streaming!',
+                            'Changes the whole layout of the dashboard to focus on scene preview and live controls. Better to keep an overview of the most important part while streaming!',
                         trailing: BaseAdaptiveSwitch(
                           value: settingsBox.get(
                             SettingsKeys.StreamingMode.name,
