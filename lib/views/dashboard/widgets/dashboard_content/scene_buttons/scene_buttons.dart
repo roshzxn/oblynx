@@ -169,7 +169,7 @@ class SceneButtons extends StatelessWidget {
                 if (configuredColumns > 0) {
                   final spacing = AppSpacing.md;
                   final availableWidth = constraints.maxWidth - (spacing * (configuredColumns - 1));
-                  buttonWidth = availableWidth / configuredColumns;
+                  buttonWidth = ((availableWidth - 0.5) / configuredColumns).floorToDouble();
                   buttonHeight = buttonWidth * 0.82; // Stream Deck 16:13 ratio
                 } else {
                   // Auto-fit responsive: 3 columns on phone, more on wider displays
@@ -178,7 +178,7 @@ class SceneButtons extends StatelessWidget {
                       : 3;
                   final spacing = AppSpacing.md;
                   final availableWidth = constraints.maxWidth - (spacing * (cols - 1));
-                  buttonWidth = availableWidth / cols;
+                  buttonWidth = ((availableWidth - 0.5) / cols).floorToDouble();
                   buttonHeight = buttonWidth * 0.82;
                 }
 

@@ -1,6 +1,6 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:get_it/get_it.dart';
 import 'package:obs_blade/shared/design/design.dart';
@@ -8,9 +8,13 @@ import 'package:obs_blade/shared/general/base/card.dart';
 import 'package:obs_blade/shared/general/base/constrained_box.dart';
 import 'package:obs_blade/shared/general/transculent_cupertino_navbar_wrapper.dart';
 import 'package:obs_blade/stores/shared/network.dart';
+import 'package:obs_blade/stores/shared/tabs.dart';
 import 'package:obs_blade/stores/views/dashboard.dart';
+import 'package:obs_blade/types/enums/request_batch_type.dart';
 import 'package:obs_blade/types/enums/request_type.dart';
 import 'package:obs_blade/types/extensions/int.dart';
+import 'package:obs_blade/utils/network_helper.dart';
+import 'package:obs_blade/utils/routing_helper.dart';
 
 class ObsStatsView extends StatelessWidget {
   const ObsStatsView({super.key});
@@ -26,27 +30,89 @@ class ObsStatsView extends StatelessWidget {
   }
 }
 
-class _ObsStatsBody extends StatelessWidget {
+class _ObsStatsBody extends StatefulWidget {
   const _ObsStatsBody();
 
   @override
-  Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.paddingOf(context).bottom + 88.0;
+  State<_ObsStatsBody> createState() => _ObsStatsBodyState();
+}
 
-    final isRegistered = GetIt.instance.isRegistered<DashboardStore>();
-    if (!isRegistered) {
-      return _buildNotConnectedView(context);
+class _ObsStatsBodyState extends State<_ObsStatsBody> {
+  Timer? _statsTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startPolling();
+  }
+
+  void _startPolling() {
+    if (!GetIt.instance.isRegistered<NetworkStore>()) return;
+    final networkStore = GetIt.instance<NetworkStore>();
+    if (networkStore.activeSession != null) {
+      if (GetIt.instance.isRegistered<DashboardStore>()) {
+        GetIt.instance<DashboardStore>().resumeStatsPolling();
+      }
+      _fetchStatsNow();
     }
 
-    final dashboardStore = GetIt.instance<DashboardStore>();
+    _statsTimer?.cancel();
+    _statsTimer = Timer.periodic(const Duration(milliseconds: 1000), (_) {
+      if (mounted) {
+        if (!GetIt.instance.isRegistered<NetworkStore>()) return;
+        final session = GetIt.instance<NetworkStore>().activeSession;
+        if (session != null) {
+          _fetchStatsNow();
+        }
+      }
+    });
+  }
+
+  void _fetchStatsNow() {
+    if (!GetIt.instance.isRegistered<NetworkStore>()) return;
+    final session = GetIt.instance<NetworkStore>().activeSession;
+    if (session == null) return;
+    NetworkHelper.sendBatchRequest(
+      session.socket,
+      RequestBatchType.Stats,
+      [
+        RequestBatchObject(RequestType.GetStreamStatus),
+        RequestBatchObject(RequestType.GetRecordStatus),
+        RequestBatchObject(RequestType.GetStats),
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _statsTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!GetIt.instance.isRegistered<NetworkStore>()) {
+      return _buildNotConnectedView(context);
+    }
+    final bottomPadding = tabBarBottomPadding(context);
+    final networkStore = GetIt.instance<NetworkStore>();
 
     return Observer(
       builder: (context) {
-        final stats = dashboardStore.latestOBSStats;
-        final networkStore = GetIt.instance<NetworkStore>();
         final session = networkStore.activeSession;
+        if (session == null) {
+          return _buildNotConnectedView(context);
+        }
 
-        if (session == null || stats == null) {
+        final isRegistered = GetIt.instance.isRegistered<DashboardStore>();
+        if (!isRegistered) {
+          return _buildWaitingForStatsView(context);
+        }
+
+        final dashboardStore = GetIt.instance<DashboardStore>();
+        final stats = dashboardStore.latestOBSStats;
+
+        if (stats == null) {
           return _buildWaitingForStatsView(context);
         }
 
@@ -113,6 +179,19 @@ class _ObsStatsBody extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(color: textColors.textSecondary),
             ),
+            const SizedBox(height: AppSpacing.lg),
+            CupertinoButton.filled(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              onPressed: () {
+                if (GetIt.instance.isRegistered<TabsStore>()) {
+                  GetIt.instance<TabsStore>().setActiveTab(Tabs.Home);
+                }
+              },
+              child: const Text(
+                'Connect to OBS',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
           ],
         ),
       ),
@@ -120,15 +199,26 @@ class _ObsStatsBody extends StatelessWidget {
   }
 
   Widget _buildWaitingForStatsView(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CupertinoActivityIndicator(radius: 14.0),
-          SizedBox(height: AppSpacing.md),
-          Text(
-            'Awaiting OBS statistics...',
+          const CupertinoActivityIndicator(radius: 14.0),
+          const SizedBox(height: AppSpacing.md),
+          const Text(
+            'Requesting real-time telemetry from OBS...',
             style: TextStyle(fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          CupertinoButton(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            onPressed: () {
+              _fetchStatsNow();
+              if (GetIt.instance.isRegistered<DashboardStore>()) {
+                GetIt.instance<DashboardStore>().resumeStatsPolling();
+              }
+            },
+            child: const Text('Refresh Now'),
           ),
         ],
       ),
@@ -631,21 +721,31 @@ class _ObsStatsBody extends StatelessWidget {
                     ],
                   ),
                 ),
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
-                  minimumSize: const Size(0, 30),
-                  color: isLive ? Colors.redAccent : Colors.white12,
-                  borderRadius: BorderRadius.circular(16.0),
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
+                Pressable(
+                  haptic: true,
+                  onTap: () {
                     dashboardStore.sendMutation(
                       RequestType.ToggleStream,
                       label: 'Stream Toggle',
                     );
                   },
-                  child: Text(
-                    isLive ? 'Stop' : 'Start',
-                    style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.bold),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 7.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isLive ? Colors.redAccent : Colors.white12,
+                      borderRadius: BorderRadius.circular(16.0),
+                    ),
+                    child: Text(
+                      isLive ? 'Stop' : 'Start',
+                      style: const TextStyle(
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -662,7 +762,9 @@ class _ObsStatsBody extends StatelessWidget {
                   : Colors.white.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(8.0),
               border: Border.all(
-                color: isRecording ? Colors.amberAccent.withValues(alpha: 0.4) : Colors.white10,
+                color: isRecording
+                    ? Colors.amberAccent.withValues(alpha: 0.4)
+                    : Colors.white10,
               ),
             ),
             child: Row(
@@ -679,7 +781,9 @@ class _ObsStatsBody extends StatelessWidget {
                     children: [
                       Text(
                         isRecording
-                            ? (isRecordPaused ? 'RECORDING (PAUSED)' : 'RECORDING')
+                            ? (isRecordPaused
+                                ? 'RECORDING (PAUSED)'
+                                : 'RECORDING')
                             : 'Recording Inactive',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -696,43 +800,58 @@ class _ObsStatsBody extends StatelessWidget {
                   ),
                 ),
                 if (isRecording) ...[
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
-                    minimumSize: const Size(0, 30),
-                    color: Colors.white12,
-                    borderRadius: BorderRadius.circular(16.0),
-                    onPressed: () {
-                      HapticFeedback.lightImpact();
+                  Pressable(
+                    haptic: true,
+                    onTap: () {
                       dashboardStore.sendMutation(
                         RequestType.ToggleRecordPause,
                         label: 'Pause/Resume Record',
                       );
                     },
-                    child: Icon(
-                      isRecordPaused ? CupertinoIcons.play_fill : CupertinoIcons.pause_fill,
-                      size: 14.0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10.0,
+                        vertical: 7.0,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white12,
+                        borderRadius: BorderRadius.circular(16.0),
+                      ),
+                      child: Icon(
+                        isRecordPaused
+                            ? CupertinoIcons.play_fill
+                            : CupertinoIcons.pause_fill,
+                        size: 14.0,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6.0),
                 ],
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
-                  minimumSize: const Size(0, 30),
-                  color: isRecording ? Colors.amberAccent : Colors.white12,
-                  borderRadius: BorderRadius.circular(16.0),
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
+                Pressable(
+                  haptic: true,
+                  onTap: () {
                     dashboardStore.sendMutation(
                       RequestType.ToggleRecord,
                       label: 'Record Toggle',
                     );
                   },
-                  child: Text(
-                    isRecording ? 'Stop' : 'Start',
-                    style: TextStyle(
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.bold,
-                      color: isRecording ? Colors.black : Colors.white,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 7.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isRecording ? Colors.amberAccent : Colors.white12,
+                      borderRadius: BorderRadius.circular(16.0),
+                    ),
+                    child: Text(
+                      isRecording ? 'Stop' : 'Start',
+                      style: TextStyle(
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.bold,
+                        color: isRecording ? Colors.black : Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -804,104 +923,107 @@ class _ObsStatsBody extends StatelessWidget {
 
     return BaseCard(
       title: 'Quick Actions',
-      child: Wrap(
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.sm,
-        children: [
-          _buildActionButton(
-            context,
-            icon: CupertinoIcons.film,
-            label: isStudio ? 'Studio ON' : 'Studio OFF',
-            isActive: isStudio,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              dashboardStore.sendMutation(
-                RequestType.SetStudioModeEnabled,
-                fields: {'studioModeEnabled': !isStudio},
-                label: 'Studio Mode Toggle',
-              );
-            },
-          ),
-          if (isStudio)
-            _buildActionButton(
-              context,
-              icon: CupertinoIcons.arrow_right_arrow_left_circle_fill,
-              label: 'Transition',
-              isActive: false,
-              accentColor: Colors.amberAccent,
-              onTap: () {
-                HapticFeedback.heavyImpact();
-                dashboardStore.sendMutation(
-                  RequestType.TriggerStudioModeTransition,
-                  label: 'Studio Transition',
-                );
-              },
-            ),
-          _buildActionButton(
-            context,
-            icon: CupertinoIcons.videocam,
-            label: isVirtualCam ? 'VCam ON' : 'VCam OFF',
-            isActive: isVirtualCam,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              dashboardStore.sendMutation(
-                RequestType.ToggleVirtualCam,
-                label: 'Virtual Cam Toggle',
-              );
-            },
-          ),
-          _buildActionButton(
-            context,
-            icon: CupertinoIcons.arrow_2_circlepath,
-            label: isReplayBuffer ? 'Replay ON' : 'Replay OFF',
-            isActive: isReplayBuffer,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              dashboardStore.sendMutation(
-                RequestType.ToggleReplayBuffer,
-                label: 'Replay Buffer Toggle',
-              );
-            },
-          ),
-          if (isReplayBuffer)
-            _buildActionButton(
-              context,
-              icon: CupertinoIcons.arrow_down_doc_fill,
-              label: 'Save Replay',
-              isActive: false,
-              accentColor: Colors.purpleAccent,
-              onTap: () {
-                HapticFeedback.mediumImpact();
-                dashboardStore.sendMutation(
-                  RequestType.SaveReplayBuffer,
-                  label: 'Save Replay Buffer',
-                );
-              },
-            ),
-          _buildActionButton(
-            context,
-            icon: CupertinoIcons.camera,
-            label: 'Screenshot',
-            isActive: false,
-            accentColor: Colors.tealAccent,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              final currentScene = dashboardStore.activeSceneName;
-              if (currentScene != null) {
-                dashboardStore.sendMutation(
-                  RequestType.GetSourceScreenshot,
-                  fields: {
-                    'sourceName': currentScene,
-                    'imageFormat': 'jpg',
-                    'imageWidth': 1280,
-                    'imageHeight': 720,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final crossAxisCount = constraints.maxWidth > 480 ? 3 : 2;
+          return GridView.count(
+            crossAxisCount: crossAxisCount,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: AppSpacing.sm,
+            crossAxisSpacing: AppSpacing.sm,
+            childAspectRatio: 2.7,
+            children: [
+              _buildActionButton(
+                context,
+                icon: CupertinoIcons.film,
+                label: isStudio ? 'Studio ON' : 'Studio OFF',
+                isActive: isStudio,
+                onTap: () {
+                  dashboardStore.sendMutation(
+                    RequestType.SetStudioModeEnabled,
+                    fields: {'studioModeEnabled': !isStudio},
+                    label: 'Studio Mode Toggle',
+                  );
+                },
+              ),
+              if (isStudio)
+                _buildActionButton(
+                  context,
+                  icon: CupertinoIcons.arrow_right_arrow_left_circle_fill,
+                  label: 'Transition',
+                  isActive: false,
+                  accentColor: Colors.amberAccent,
+                  onTap: () {
+                    dashboardStore.sendMutation(
+                      RequestType.TriggerStudioModeTransition,
+                      label: 'Studio Transition',
+                    );
                   },
-                  label: 'Screenshot Scene',
-                );
-              }
-            },
-          ),
-        ],
+                ),
+              _buildActionButton(
+                context,
+                icon: CupertinoIcons.videocam,
+                label: isVirtualCam ? 'VCam ON' : 'VCam OFF',
+                isActive: isVirtualCam,
+                onTap: () {
+                  dashboardStore.sendMutation(
+                    RequestType.ToggleVirtualCam,
+                    label: 'Virtual Cam Toggle',
+                  );
+                },
+              ),
+              _buildActionButton(
+                context,
+                icon: CupertinoIcons.arrow_2_circlepath,
+                label: isReplayBuffer ? 'Replay ON' : 'Replay OFF',
+                isActive: isReplayBuffer,
+                onTap: () {
+                  dashboardStore.sendMutation(
+                    RequestType.ToggleReplayBuffer,
+                    label: 'Replay Buffer Toggle',
+                  );
+                },
+              ),
+              if (isReplayBuffer)
+                _buildActionButton(
+                  context,
+                  icon: CupertinoIcons.arrow_down_doc_fill,
+                  label: 'Save Replay',
+                  isActive: false,
+                  accentColor: Colors.purpleAccent,
+                  onTap: () {
+                    dashboardStore.sendMutation(
+                      RequestType.SaveReplayBuffer,
+                      label: 'Save Replay Buffer',
+                    );
+                  },
+                ),
+              _buildActionButton(
+                context,
+                icon: CupertinoIcons.camera,
+                label: 'Screenshot',
+                isActive: false,
+                accentColor: Colors.tealAccent,
+                onTap: () {
+                  final currentScene = dashboardStore.activeSceneName;
+                  if (currentScene != null) {
+                    dashboardStore.sendMutation(
+                      RequestType.GetSourceScreenshot,
+                      fields: {
+                        'sourceName': currentScene,
+                        'imageFormat': 'jpg',
+                        'imageWidth': 1280,
+                        'imageHeight': 720,
+                      },
+                      label: 'Screenshot Scene',
+                    );
+                  }
+                },
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -915,29 +1037,42 @@ class _ObsStatsBody extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     final color = accentColor ?? (isActive ? Colors.blueAccent : Colors.white70);
+    final bgColor = isActive
+        ? (accentColor ?? Colors.blueAccent).withValues(alpha: 0.18)
+        : Colors.white.withValues(alpha: 0.05);
+    final borderColor = isActive
+        ? (accentColor ?? Colors.blueAccent).withValues(alpha: 0.45)
+        : Colors.white.withValues(alpha: 0.08);
 
-    return CupertinoButton(
-      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
-      minimumSize: const Size(0, 36),
-      color: isActive
-          ? (accentColor ?? Colors.blueAccent).withValues(alpha: 0.25)
-          : Colors.white.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(18.0),
-      onPressed: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16.0, color: color),
-          const SizedBox(width: 6.0),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12.0,
-              fontWeight: FontWeight.w600,
-              color: color,
+    return Pressable(
+      haptic: true,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: borderColor, width: 1.0),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 16.0, color: color),
+            const SizedBox(width: 8.0),
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.0,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

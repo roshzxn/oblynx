@@ -230,7 +230,10 @@ class _StreamDeckSceneButtonState extends State<StreamDeckSceneButton>
         }
 
         return GestureDetector(
-          onTap: () => _handleTap(protection),
+          onSecondaryTap: _openCustomizeDialog,
+          onLongPress: (protection != 'longPress' && !studioMode)
+              ? _openCustomizeDialog
+              : null,
           onLongPressStart: (_) {
             if (protection == 'longPress' && !studioMode && !dashboardStore.editSceneVisibility) {
               _holdController.forward();
@@ -248,10 +251,11 @@ class _StreamDeckSceneButtonState extends State<StreamDeckSceneButton>
               _holdController.reset();
             }
           },
-          onSecondaryTap: _openCustomizeDialog,
-          child: Container(
-            height: widget.height,
-            width: widget.width,
+          child: Pressable(
+            onTap: () => _handleTap(protection),
+            child: Container(
+              height: widget.height,
+              width: widget.width,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14.0),
               border: Border.all(color: borderColor, width: borderWidth),
@@ -406,26 +410,27 @@ class _StreamDeckSceneButtonState extends State<StreamDeckSceneButton>
                       ),
                     ),
 
-                  // Bottom-Right: Customize Quick Action Button
-                  Positioned(
-                    bottom: 4.0,
-                    right: 4.0,
-                    child: GestureDetector(
-                      onTap: _openCustomizeDialog,
-                      child: Container(
-                        padding: const EdgeInsets.all(3.0),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.black.withValues(alpha: 0.45),
-                        ),
-                        child: const Icon(
-                          CupertinoIcons.pencil,
-                          size: 11.0,
-                          color: Colors.white70,
+                  // Bottom-Right: Customize Quick Action Button (edit mode only)
+                  if (dashboardStore.editSceneVisibility)
+                    Positioned(
+                      bottom: 4.0,
+                      right: 4.0,
+                      child: GestureDetector(
+                        onTap: _openCustomizeDialog,
+                        child: Container(
+                          padding: const EdgeInsets.all(4.0),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.black.withValues(alpha: 0.65),
+                          ),
+                          child: const Icon(
+                            CupertinoIcons.pencil,
+                            size: 12.0,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
-                  ),
 
                   // Accidental Switch Protection Indicator Overlay
                   if (_tapArmed && protection == 'doubleTap')
@@ -512,8 +517,9 @@ class _StreamDeckSceneButtonState extends State<StreamDeckSceneButton>
               ),
             ),
           ),
-        );
-      },
+        ),
+      );
+    },
     );
   }
 }

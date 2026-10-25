@@ -1333,6 +1333,18 @@ abstract class _DashboardStore with Store {
     );
   }
 
+  /// Ensure socket stream listener and periodic stats polling are active.
+  /// Used by views like [ObsStatsView] when active.
+  void resumeStatsPolling() {
+    final session = GetIt.instance<NetworkStore>().activeSession;
+    if (session == null) return;
+    if (this._obsStreamSubscription == null) {
+      this.handleStream();
+    }
+    this._requestStatsBatch();
+    this._periodicStatsRequest();
+  }
+
   /// One-off stats batch (stream / record / OBS status) - the periodic poll
   /// and the re-read after failed stream / record mutations both use this
   void _requestStatsBatch() => NetworkHelper.sendBatchRequest(

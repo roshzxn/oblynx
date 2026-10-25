@@ -22,4 +22,4 @@ import 'app_spacing.dart';
 double tabBarBottomPadding(
   BuildContext context, {
   double gap = AppSpacing.md,
-}) => MediaQuery.paddingOf(context).bottom + 68.0 + gap;
+}) => MediaQuery.paddingOf(context).bottom + 50.0 + gap;
