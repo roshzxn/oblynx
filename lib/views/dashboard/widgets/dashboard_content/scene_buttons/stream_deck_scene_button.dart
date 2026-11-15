@@ -273,6 +273,7 @@ class _StreamDeckSceneButtonState extends State<StreamDeckSceneButton>
                       thumbnailBytes,
                       fit: BoxFit.cover,
                       gaplessPlayback: true,
+                      cacheWidth: 240,
                     ),
 
                   // Dark gradient overlay for readable text and tactile Stream Deck look

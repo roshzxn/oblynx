@@ -15,6 +15,7 @@ import 'package:obs_blade/types/enums/request_type.dart';
 import 'package:obs_blade/types/extensions/int.dart';
 import 'package:obs_blade/utils/network_helper.dart';
 import 'package:obs_blade/utils/routing_helper.dart';
+import '../dashboard/widgets/stream_markers/stream_marker_dialog.dart';
 
 class ObsStatsView extends StatelessWidget {
   const ObsStatsView({super.key});
@@ -1020,6 +1021,14 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
                     );
                   }
                 },
+              ),
+              _buildActionButton(
+                context,
+                icon: CupertinoIcons.bookmark_fill,
+                label: 'Drop Marker',
+                isActive: false,
+                accentColor: Colors.amberAccent,
+                onTap: () => StreamMarkerDialog.show(context),
               ),
             ],
           );

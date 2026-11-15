@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -49,6 +51,7 @@ class _TabBaseState extends State<TabBase> {
   final Map<Tabs, Navigator> _tabViews = {};
   final Map<Tabs, HeroController> _heroControllers = {};
   final Map<Tabs, ScrollController> _tabScrollController = {};
+  bool _landscapeNavOpen = false;
 
   Tween<Rect?> _createRectTween(Rect? begin, Rect? end) {
     return MaterialRectArcTween(begin: begin, end: end);
@@ -115,17 +118,229 @@ class _TabBaseState extends State<TabBase> {
     } else {
       HapticFeedback.lightImpact();
       tabsStore.setActiveTab(tappedTab);
+      if (_landscapeNavOpen) {
+        setState(() => _landscapeNavOpen = false);
+      }
     }
+  }
+
+  Widget _buildNavBarCapsule(BuildContext context, TabsStore tabsStore) {
+    final theme = Theme.of(context);
+    final accentText = theme.extension<AppTextColors>()!.accentText;
+    final tertiaryText = theme.extension<AppTextColors>()!.textTertiary;
+    final cardColor = theme.cardColor;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28.0),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
+          decoration: BoxDecoration(
+            color: cardColor.withOpacity(0.20),
+            borderRadius: BorderRadius.circular(28.0),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.18),
+              width: 1.0,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.35),
+                blurRadius: 16.0,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: Tabs.values.map((tab) {
+              final isSelected = tabsStore.activeTab == tab;
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _onTabTapped(tab),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14.0,
+                    vertical: 6.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? accentText.withOpacity(0.18)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(20.0),
+                    border: isSelected
+                        ? Border.all(
+                            color: accentText.withOpacity(0.32),
+                            width: 1.0,
+                          )
+                        : Border.all(
+                            color: Colors.transparent,
+                            width: 1.0,
+                          ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        isSelected ? tab.activeIcon : tab.icon,
+                        size: 20.0,
+                        color: isSelected ? accentText : tertiaryText,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        tab.name,
+                        style: TextStyle(
+                          fontSize: 10.0,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected ? accentText : tertiaryText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFloatingPortraitNavBar(
+    BuildContext context,
+    TabsStore tabsStore,
+  ) {
+    return Positioned(
+      bottom: MediaQuery.paddingOf(context).bottom + 12,
+      left: 0,
+      right: 0,
+      child: Center(
+        child: _buildNavBarCapsule(context, tabsStore),
+      ),
+    );
+  }
+
+  Widget _buildFloatingLandscapeNavBar(
+    BuildContext context,
+    TabsStore tabsStore,
+  ) {
+    return Positioned(
+      bottom: MediaQuery.paddingOf(context).bottom + 12,
+      left: 0,
+      right: 0,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Collapse button 'v'
+            GestureDetector(
+              onTap: () {
+                HapticFeedback.lightImpact();
+                setState(() => _landscapeNavOpen = false);
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.40),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.20),
+                    width: 1,
+                  ),
+                ),
+                child: const Icon(
+                  CupertinoIcons.chevron_down,
+                  color: Colors.white,
+                  size: 16,
+                ),
+              ),
+            ),
+
+            // Floating Navigation Bar with BackdropFilter Blur & 20% Opacity
+            _buildNavBarCapsule(context, tabsStore),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLandscapeRestoreButton(BuildContext context) {
+    return Positioned(
+      bottom: MediaQuery.paddingOf(context).bottom + 10,
+      left: 0,
+      right: 0,
+      child: Center(
+        child: GestureDetector(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            setState(() => _landscapeNavOpen = true);
+          },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20.0),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20.0,
+                  vertical: 6.0,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor.withOpacity(0.20),
+                  borderRadius: BorderRadius.circular(20.0),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.20),
+                    width: 1.0,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.3),
+                      blurRadius: 10.0,
+                    ),
+                  ],
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      CupertinoIcons.chevron_up,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                    SizedBox(width: 4),
+                    Text(
+                      'Nav',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     TabsStore tabsStore = GetIt.instance<TabsStore>();
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
 
     return Scaffold(
       body: Observer(
         builder: (context) {
-          return PopScope(
+          final bodyContent = PopScope(
             canPop: false,
             onPopInvoked: (didPop) {
               if (tabsStore.keyForCurrentTab().currentState!.canPop()) {
@@ -153,37 +368,24 @@ class _TabBaseState extends State<TabBase> {
               ),
             ),
           );
+
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              bodyContent,
+              if (isLandscape)
+                if (_landscapeNavOpen)
+                  _buildFloatingLandscapeNavBar(context, tabsStore)
+                else
+                  _buildLandscapeRestoreButton(context)
+              else
+                _buildFloatingPortraitNavBar(context, tabsStore),
+            ],
+          );
         },
       ),
       extendBody: true,
-      bottomNavigationBar: Observer(
-        builder: (context) => GlassBar(
-          contentEdge: GlassBarEdge.top,
-          color: CupertinoTheme.of(context).barBackgroundColor,
-          child: CupertinoTabBar(
-            backgroundColor: Colors.transparent,
-            border: const Border(),
-            activeColor: Theme.of(
-              context,
-            ).extension<AppTextColors>()!.accentText,
-            inactiveColor: Theme.of(
-              context,
-            ).extension<AppTextColors>()!.textTertiary,
-            currentIndex: tabsStore.activeTab.index,
-            iconSize: 24.0,
-            onTap: (index) => _onTabTapped(Tabs.values[index]),
-            items: Tabs.values
-                .map(
-                  (tab) => BottomNavigationBarItem(
-                    icon: Icon(tab.icon),
-                    activeIcon: Icon(tab.activeIcon),
-                    label: tab.name,
-                  ),
-                )
-                .toList(),
-          ),
-        ),
-      ),
+      bottomNavigationBar: null,
     );
   }
 

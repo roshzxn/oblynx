@@ -566,7 +566,28 @@ enum SettingsKeys {
   SceneThumbnailsEnabled,
 
   /// [bool]: Whether rotating to landscape activates full-screen Multi-View
-  SceneLandscapeMultiView;
+  SceneLandscapeMultiView,
+
+  /// [List<Map<String, dynamic>>]: History of dropped stream and recording markers
+  StreamMarkersHistory,
+
+  /// [List<Map<String, dynamic>>]: User-defined macro actions and hotkeys
+  CustomMacroActions,
+
+  /// [bool]: Early warning alerts for audio clipping / peaking
+  StreamAlertAudioClipping,
+
+  /// [bool]: Early warning alerts for network congestion and dropped frames
+  StreamAlertNetworkCongestion,
+
+  /// [bool]: Early warning alerts for encoder / GPU rendering lag
+  StreamAlertEncoderLag,
+
+  /// [bool]: Early warning alerts for low disk space on recording storage
+  StreamAlertLowDiskSpace,
+
+  /// [bool]: Whether stream health alerts trigger haptic vibrations
+  StreamAlertHaptics;
 
   String get name => const {
     // SettingsKeys.HasUserSeenIntro: 'has-user-seen-intro',
@@ -713,5 +734,12 @@ enum SettingsKeys {
     SettingsKeys.SceneCustomizations: 'scene-customizations',
     SettingsKeys.SceneThumbnailsEnabled: 'scene-thumbnails-enabled',
     SettingsKeys.SceneLandscapeMultiView: 'scene-landscape-multi-view',
+    SettingsKeys.StreamMarkersHistory: 'stream-markers-history',
+    SettingsKeys.CustomMacroActions: 'custom-macro-actions',
+    SettingsKeys.StreamAlertAudioClipping: 'stream-alert-audio-clipping',
+    SettingsKeys.StreamAlertNetworkCongestion: 'stream-alert-network-congestion',
+    SettingsKeys.StreamAlertEncoderLag: 'stream-alert-encoder-lag',
+    SettingsKeys.StreamAlertLowDiskSpace: 'stream-alert-low-disk-space',
+    SettingsKeys.StreamAlertHaptics: 'stream-alert-haptics',
   }[this]!;
 }

@@ -9,6 +9,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:mobx/mobx.dart';
 import 'package:obs_blade/models/hotkey.dart';
+import 'stream_health_alerter_service.dart';
 import 'package:obs_blade/types/classes/api/input.dart';
 import 'package:obs_blade/types/classes/api/transition.dart';
 import 'package:obs_blade/types/classes/stream/batch_responses/base.dart';
@@ -1063,7 +1064,7 @@ abstract class _DashboardStore with Store {
       'sourceName': sceneName,
       'imageFormat': this.previewFileFormat,
       'imageWidth': _previewImageWidth,
-      'imageCompressionQuality': -1,
+      'imageCompressionQuality': 45,
     });
   }
 
@@ -1315,8 +1316,8 @@ abstract class _DashboardStore with Store {
   int get _previewImageWidth {
     final view = PlatformDispatcher.instance.implicitView;
     int width = view != null
-        ? view.physicalSize.shortestSide.round().clamp(320, 1920)
-        : 1280;
+        ? view.physicalSize.shortestSide.round().clamp(320, 720)
+        : 640;
     if (_canvasWidth != null && _canvasWidth! < width) width = _canvasWidth!;
     return width;
   }
@@ -2168,6 +2169,12 @@ abstract class _DashboardStore with Store {
         InputVolumeMetersEvent inputVolumeMetersEvent = InputVolumeMetersEvent(
           event.jsonRAW,
         );
+
+        if (GetIt.instance.isRegistered<StreamHealthAlerterService>()) {
+          GetIt.instance<StreamHealthAlerterService>().checkAudioLevels(
+            inputVolumeMetersEvent.inputs,
+          );
+        }
 
         this.allInputs = ObservableList.of(
           this.allInputs.map((input) {
@@ -3166,6 +3173,22 @@ abstract class _DashboardStore with Store {
               statsBatchResponse.stats.renderTotalFrames;
           _recordingStartedRenderFramesSkipped =
               statsBatchResponse.stats.renderSkippedFrames;
+        }
+
+        if (GetIt.instance.isRegistered<StreamHealthAlerterService>()) {
+          GetIt.instance<StreamHealthAlerterService>().checkStats(
+            availableDiskSpaceMB: statsBatchResponse.stats.availableDiskSpace,
+            renderSkippedFrames: statsBatchResponse.stats.renderSkippedFrames,
+            outputSkippedFrames: statsBatchResponse.stats.outputSkippedFrames,
+            streamSkippedFrames: this.isLive
+                ? statsBatchResponse.streamStatus.outputSkippedFrames
+                : null,
+            outputCongestion: this.isLive
+                ? statsBatchResponse.streamStatus.outputCongestion
+                : null,
+            isLive: this.isLive,
+            isRecording: this.isRecording,
+          );
         }
         break;
       case RequestBatchType.Input:

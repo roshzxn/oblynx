@@ -15,7 +15,9 @@ import '../../../../../types/classes/api/scene.dart';
 import '../../../../../types/enums/hive_keys.dart';
 import '../../../../../types/enums/settings_keys.dart';
 import '../../../../../utils/scene_customization_helper.dart';
+import '../../action_deck/action_deck_view.dart';
 import '../canvas/canvas_scene_buttons.dart';
+import '../../stream_health/stream_health_warning_pill.dart';
 import 'scene_reorder_sheet.dart';
 import 'stream_deck_scene_button.dart';
 
@@ -226,12 +228,81 @@ class SceneButtons extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Toolbar for Reorder and Columns
+                    // Toolbar for Stream Health, Reorder and Columns
                     Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          const StreamHealthWarningPill(compact: true),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Action Deck Button
+                          CupertinoButton(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            minimumSize: Size.zero,
+                            onPressed: () {
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (sheetCtx) => Container(
+                                  height: MediaQuery.sizeOf(context).height * 0.75,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFF1E1E22),
+                                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Center(
+                                        child: Container(
+                                          width: 36,
+                                          height: 4,
+                                          margin: const EdgeInsets.symmetric(vertical: 12),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white24,
+                                            borderRadius: BorderRadius.circular(2),
+                                          ),
+                                        ),
+                                      ),
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                                        child: Row(
+                                          children: [
+                                            Icon(CupertinoIcons.bolt_fill, size: 18, color: Colors.amber),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              'Stream Deck Action Pad',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: ActionDeckView(),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(CupertinoIcons.bolt_fill, size: 14, color: Colors.amber),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Action Deck',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.amber),
+                                ),
+                              ],
+                            ),
+                          ),
                           // Reorder Button
                           CupertinoButton(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -268,7 +339,9 @@ class SceneButtons extends StatelessWidget {
                           ),
                         ],
                       ),
-                    ),
+                    ],
+                  ),
+                ),
                     // Buttons grid
                     Wrap(
                       runSpacing: AppSpacing.md,
