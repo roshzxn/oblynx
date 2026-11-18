@@ -44,7 +44,7 @@ class FAQView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Since I received several questions and problems regarding using OBS Blade, I tried to compile some information here which might help others as well if they encounter problems or are not sure about some functions / possibilities.',
+                    'Since I received several questions and problems regarding using Oblynx, I tried to compile some information here which might help others as well if they encounter problems or are not sure about some functions / possibilities.',
                   ),
                   BaseDivider(height: 32),
                   FAQBlock(
@@ -55,11 +55,11 @@ class FAQView extends StatelessWidget {
                       customEntries: [
                         EnumerationEntry(
                           text:
-                              'Make sure you are on the latest version of OBS, OBS WebSocket and OBS Blade',
+                              'Make sure you are on the latest version of OBS, OBS WebSocket and Oblynx',
                         ),
                         EnumerationEntry(
                           text:
-                              'Your device using OBS Blade needs to be connected via WLAN and in the same network as the device running OBS',
+                              'Your device using Oblynx needs to be connected via WLAN and in the same network as the device running OBS',
                         ),
                         EnumerationEntry(
                           text:
@@ -67,7 +67,7 @@ class FAQView extends StatelessWidget {
                         ),
                         EnumerationEntry(
                           text:
-                              'On iOS: make sure you enabled the "Local Network Permission" in your phone settings:\nSettings > Privacy & Security > Local Network > OBS Blade',
+                              'On iOS: make sure you enabled the "Local Network Permission" in your phone settings:\nSettings > Privacy & Security > Local Network > Oblynx',
                         ),
                         EnumerationEntry(
                           text:
@@ -76,12 +76,12 @@ class FAQView extends StatelessWidget {
                         EnumerationEntry(
                           level: 2,
                           text:
-                              '192.168.178.20 (OBS)\n192.168.120.90 (OBS Blade)\nwon\'t work!',
+                              '192.168.178.20 (OBS)\n192.168.120.90 (Oblynx)\nwon\'t work!',
                         ),
                         EnumerationEntry(
                           level: 2,
                           text:
-                              '192.168.178.20 (OBS)\n192.168.178.90 (OBS Blade)\nwill work!',
+                              '192.168.178.20 (OBS)\n192.168.178.90 (Oblynx)\nwill work!',
                         ),
                       ],
                     ),
@@ -107,7 +107,7 @@ class FAQView extends StatelessWidget {
                   FAQBlock(
                     heading: 'Is there a faster way to connect?',
                     text:
-                        'Yes - Quick Connect. In OBS, open Tools → WebSocket Server Settings → Show Connect Info. Then tap Scan in OBS Blade\'s connect box and point the camera at the QR code: host, port and password are filled in for you.',
+                        'Yes - Quick Connect. In OBS, open Tools → WebSocket Server Settings → Show Connect Info. Then tap Scan in Oblynx\'s connect box and point the camera at the QR code: host, port and password are filled in for you.',
                   ),
                   SizedBox(height: AppSpacing.xxl),
                   FAQBlock(
@@ -119,7 +119,7 @@ class FAQView extends StatelessWidget {
                   FAQBlock(
                     heading: 'Are all features free to use?',
                     text:
-                        'Yes! All features in OBS Blade—including stream deck scene buttons, live thumbnail previews, real-time performance monitoring, custom themes, and full OBS controls—are 100% free and open source.',
+                        'Yes! All features in Oblynx—including stream deck scene buttons, live thumbnail previews, real-time performance monitoring, custom themes, and full OBS controls—are 100% free and open source.',
                   ),
                   SizedBox(height: AppSpacing.xxl),
                   FAQBlock(

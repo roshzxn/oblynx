@@ -329,7 +329,7 @@ class ChatTtsSettingsRows extends StatelessWidget {
   const ChatTtsSettingsRows({super.key, this.showIntro = true});
 
   static const String intro =
-      'Reads new messages of the native chat out loud while OBS Blade is '
+      'Reads new messages of the native chat out loud while Oblynx is '
       'open. It stops when the screen locks.';
 
   /// Every key a row below reads - a missing one leaves its switch stuck

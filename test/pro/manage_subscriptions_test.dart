@@ -74,7 +74,7 @@ void main() {
     expect(
       launched.single.toString(),
       'https://play.google.com/store/account/subscriptions'
-      '?sku=pro&package=com.kounex.obsBlade',
+      '?sku=pro&package=com.oblynx.app',
     );
   });
 

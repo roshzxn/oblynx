@@ -116,7 +116,7 @@ class StreamHealthAlerterService {
       bool isClipping = false;
       for (final channel in input.inputLevelsMul!) {
         // Multiplier >= 0.98 is ~0 dB / clipping zone
-        if (channel.current >= 0.98 || channel.average >= 0.96) {
+        if ((channel.current ?? 0) >= 0.98 || (channel.average ?? 0) >= 0.96) {
           isClipping = true;
           break;
         }

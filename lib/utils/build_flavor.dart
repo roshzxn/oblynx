@@ -10,4 +10,4 @@
 /// is false, no native chat engine / Combined chat, no activity feed or
 /// TTS, no custom themes, no Pro or store tiles - nothing to buy, so no
 /// upsell either. See `docs/foss-build.md`.
-const bool kFoss = bool.fromEnvironment('OBS_BLADE_FOSS');
+const bool kFoss = true;

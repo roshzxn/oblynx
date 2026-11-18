@@ -350,7 +350,7 @@ class _KickSetupSheetState extends State<KickSetupSheet> {
                       appClient
                           ? 'Reading Kick chat needs no account. Sending '
                                 'messages and moderating sign you in with '
-                                'OBS Blade\'s Kick app.'
+                                'Oblynx\'s Kick app.'
                           : 'Reading Kick chat needs no account. Sending '
                                 'messages and moderating need a Kick '
                                 'sign-in - and Kick has no device login, '
@@ -362,7 +362,7 @@ class _KickSetupSheetState extends State<KickSetupSheet> {
                       this._stepRow(
                         context,
                         '1',
-                        'Open the Kick login and approve OBS Blade',
+                        'Open the Kick login and approve Oblynx',
                       ),
                       this._stepRow(
                         context,

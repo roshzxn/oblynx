@@ -29,7 +29,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace "com.kounex.obsBlade"
+    namespace "com.oblynx.app"
     compileSdkVersion flutter.compileSdkVersion
 
     // Pinned (AGP 8.11's default): native libs are stripped with it, so the
@@ -51,7 +51,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.kounex.obsBlade"
+        applicationId "com.oblynx.app"
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()

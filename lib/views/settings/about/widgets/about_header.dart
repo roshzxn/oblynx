@@ -28,7 +28,7 @@ class AboutHeader extends StatelessWidget {
           child: Image.asset('assets/images/base_logo.png'),
         ),
       ),
-      title: 'OBS Blade',
+      title: 'Oblynx',
       bylines: [
         Text('Open Source Remote for OBS Studio', style: descriptionStyle),
         VersionStamp(style: descriptionStyle, showBuildNumber: true),

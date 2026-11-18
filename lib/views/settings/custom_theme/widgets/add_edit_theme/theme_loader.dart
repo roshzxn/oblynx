@@ -29,7 +29,7 @@ class _ThemeLoaderState extends State<ThemeLoader> {
       ...Hive.box<CustomTheme>(HiveKeys.CustomTheme.name).values,
     ];
     CustomTheme base = CustomTheme.basic();
-    base.name = 'OBS Blade Base';
+    base.name = 'Oblynx Base';
 
     _availableThemes.add(base);
     _availableThemes.sort(
@@ -51,14 +51,14 @@ class _ThemeLoaderState extends State<ThemeLoader> {
               .map(
                 (theme) => DropdownMenuItem<CustomTheme>(
                   value: theme,
-                  child: Text(theme.name ?? 'OBS Blade Base'),
+                  child: Text(theme.name ?? 'Oblynx Base'),
                 ),
               )
               .toList(),
           selectedItemBuilder: (context) => _availableThemes
               .map(
                 (theme) => Text(
-                  theme.name ?? 'OBS Blade Base',
+                  theme.name ?? 'Oblynx Base',
                   overflow: TextOverflow.ellipsis,
                 ),
               )

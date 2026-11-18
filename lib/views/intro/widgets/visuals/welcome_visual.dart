@@ -207,7 +207,7 @@ class WelcomeFootnote extends StatelessWidget {
       textStyle: style,
       textSpans: [
         const TextSpan(text: 'Unofficial and '),
-        link('open source', 'https://github.com/Kounex/obs_blade'),
+        link('open source', 'https://github.com/oblynx/oblynx'),
         const TextSpan(text: ' · built on '),
         link('obs-websocket', 'https://github.com/obsproject/obs-websocket'),
       ],

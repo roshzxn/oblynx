@@ -42,16 +42,20 @@ class AboutView extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                           child: Text(
-                            'About OBS Blade',
+                            'About Oblynx',
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
                         ),
                         const Text(
-                          'OBS Blade is a powerful, open source remote client for OBS Studio. It communicates via OBS WebSocket v5, providing full control over scenes, audio mixers, streaming, recording, real-time performance monitoring, and studio operations.',
+                          'Oblynx is a powerful, open source remote client for OBS Studio. It communicates via OBS WebSocket v5, providing full control over scenes, audio mixers, streaming, recording, real-time performance monitoring, and studio operations.',
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         const Text(
                           'All features are free and open source. No subscriptions, in-app purchases, or locked functionality.',
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        const Text(
+                          'Forked and rebranded from OBS Blade (by Kounex) and maintained by Oblynx Team under the GNU General Public License v3.',
                         ),
                         const BaseDivider(),
                         const Padding(

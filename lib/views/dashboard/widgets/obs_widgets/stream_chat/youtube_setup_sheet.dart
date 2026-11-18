@@ -437,7 +437,7 @@ class _YouTubeSetupSheetState extends State<YouTubeSetupSheet> {
       this._stepRow(
         context,
         '2',
-        'Create credentials → OAuth client ID. Google asks for the consent screen first: "Configure consent screen" → Get started, any app name (e.g. OBS Blade), your email, audience "External", accept and Create',
+        'Create credentials → OAuth client ID. Google asks for the consent screen first: "Configure consent screen" → Get started, any app name (e.g. Oblynx), your email, audience "External", accept and Create',
       ),
       this._stepRow(
         context,

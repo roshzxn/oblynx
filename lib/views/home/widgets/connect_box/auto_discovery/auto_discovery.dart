@@ -34,12 +34,12 @@ class _AutoDiscoveryState extends State<AutoDiscovery> {
       return 'Your Device is not connected via WLAN! Autodiscovery only works if you are connected to your local network via WLAN.';
     }
     if (snapshot.error.toString().contains('NoNetworkException')) {
-      return 'OBS Blade was not able to retrieve your local IP address so it can\'t perform an autodiscovery!\n\nMake sure your device is connected via WLAN and has an IP address assigned.';
+      return 'Oblynx was not able to retrieve your local IP address so it can\'t perform an autodiscovery!\n\nMake sure your device is connected via WLAN and has an IP address assigned.';
     }
     if (snapshot.hasData && snapshot.data!.isEmpty) {
       if (GetIt.instance<NetworkStore>().subnetMask != null &&
           GetIt.instance<NetworkStore>().nonDefaultSubnetMask) {
-        return 'Your network is using a "non default" subnet mask to assign local client ip addresses (${GetIt.instance<NetworkStore>().subnetMask}). Therefore OBS Blade can\'t reliably perform the autodiscovery.\n\nEither adjust the network settings of your router (if you really need autodiscovery) or use the Quick Connect or Manual mode!';
+        return 'Your network is using a "non default" subnet mask to assign local client ip addresses (${GetIt.instance<NetworkStore>().subnetMask}). Therefore Oblynx can\'t reliably perform the autodiscovery.\n\nEither adjust the network settings of your router (if you really need autodiscovery) or use the Quick Connect or Manual mode!';
       }
       return 'Could not find an open OBS session via autodiscovery! Make sure you have an open OBS session in your local network with the OBS WebSocket plugin installed!\n\nCheck the FAQ section in the settings tab.';
     }

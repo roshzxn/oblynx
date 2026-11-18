@@ -153,7 +153,7 @@ class _QRScanState extends State<QRScan> {
                         barrierDismissible: true,
                         dialogWidget: InfoDialog(
                           body:
-                              'OBS Blade has no permission to use your camera. This feature does not work without using the camera, since we will scan a QR code provided by the WebSocket plugin.\n\nIf you change your mind and want to use this feature, go to:\n\niOS Settings -> OBS Blade (scroll way down) -> Toggle camera on',
+                              'Oblynx has no permission to use your camera. This feature does not work without using the camera, since we will scan a QR code provided by the WebSocket plugin.\n\nIf you change your mind and want to use this feature, go to:\n\niOS Settings -> Oblynx (scroll way down) -> Toggle camera on',
                           onPressed: (_) => Navigator.of(context).pop(),
                         ),
                       );

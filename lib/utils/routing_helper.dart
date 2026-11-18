@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:obs_blade/views/settings/dashboard_customisation/dashboard_customisation.dart';
 
 import '../tab_base.dart';
+import '../views/chat/chat_view.dart';
 import '../views/stats/obs_stats_view.dart';
 import '../views/dashboard/dashboard.dart';
 import '../views/home/home.dart';
@@ -40,7 +41,7 @@ enum AppRoutingKeys implements RoutingKeys {
 /// of our application (view wise) since the main navigation is realised
 /// with a tab bar - this enum is used to iterate over available tabs and
 /// automate adding tabs (see extension functions for this enum)
-enum Tabs { Home, Stats, Statistics, Settings }
+enum Tabs { Home, Stats, Chat, Statistics, Settings }
 
 /// Extension functions for the [Tabs] enum which has some convinient functions
 /// which automates the generation of the [Navigator] instances with the
@@ -50,6 +51,7 @@ extension TabsFunctions on Tabs {
   String get name => const {
     Tabs.Home: 'Home',
     Tabs.Stats: 'OBS Stats',
+    Tabs.Chat: 'Chat',
     Tabs.Statistics: 'Statistics',
     Tabs.Settings: 'Settings',
   }[this]!;
@@ -57,6 +59,7 @@ extension TabsFunctions on Tabs {
   IconData get icon => const {
     Tabs.Home: CupertinoIcons.house_alt,
     Tabs.Stats: CupertinoIcons.speedometer,
+    Tabs.Chat: CupertinoIcons.chat_bubble_2_fill,
     Tabs.Statistics: CupertinoIcons.chart_bar_alt_fill,
     Tabs.Settings: CupertinoIcons.settings,
   }[this]!;
@@ -64,6 +67,7 @@ extension TabsFunctions on Tabs {
   IconData get activeIcon => const {
     Tabs.Home: CupertinoIcons.house_alt_fill,
     Tabs.Stats: CupertinoIcons.speedometer,
+    Tabs.Chat: CupertinoIcons.chat_bubble_2_fill,
     Tabs.Statistics: CupertinoIcons.chart_bar_fill,
     Tabs.Settings: CupertinoIcons.gear_alt_fill,
   }[this]!;
@@ -71,6 +75,7 @@ extension TabsFunctions on Tabs {
   Map<String, Widget Function(BuildContext)> get routes => {
     Tabs.Home: RoutingHelper.homeTabRoutes,
     Tabs.Stats: RoutingHelper.statsTabRoutes,
+    Tabs.Chat: RoutingHelper.chatTabRoutes,
     Tabs.Statistics: RoutingHelper.statisticsTabRoutes,
     Tabs.Settings: RoutingHelper.settingsTabRoutes,
   }[this]!;
@@ -94,6 +99,16 @@ enum StatsTabRoutingKeys implements RoutingKeys {
   @override
   String get route =>
       '${AppRoutingKeys.Tabs.route}/stats${{StatsTabRoutingKeys.Landing: ''}[this]!}';
+}
+
+/// Routing keys for the chat tab
+enum ChatTabRoutingKeys implements RoutingKeys {
+  Landing,
+  Pro;
+
+  @override
+  String get route =>
+      '${AppRoutingKeys.Tabs.route}/chat${{ChatTabRoutingKeys.Landing: '', ChatTabRoutingKeys.Pro: '/pro'}[this]!}';
 }
 
 /// Routing keys for the statistics tab
@@ -136,6 +151,11 @@ class RoutingHelper {
 
   static Map<String, Widget Function(BuildContext)> statsTabRoutes = {
     StatsTabRoutingKeys.Landing.route: (_) => const ObsStatsView(),
+  };
+
+  static Map<String, Widget Function(BuildContext)> chatTabRoutes = {
+    ChatTabRoutingKeys.Landing.route: (_) => const ChatView(),
+    ChatTabRoutingKeys.Pro.route: (_) => const ProPaywallView(),
   };
 
   static Map<String, Widget Function(BuildContext)> statisticsTabRoutes = {

@@ -171,7 +171,7 @@ class _VisibilitySlideWrapperState extends State<VisibilitySlideWrapper> {
                       button: true,
                       toggled: hiddenSceneItem == null,
                       label:
-                          '${this.widget.sceneItem?.sourceName ?? this.widget.input?.inputName ?? ''}, ${hiddenSceneItem != null ? 'hidden' : 'visible'} in OBS Blade',
+                          '${this.widget.sceneItem?.sourceName ?? this.widget.input?.inputName ?? ''}, ${hiddenSceneItem != null ? 'hidden' : 'visible'} in Oblynx',
                       hint: hiddenSceneItem != null
                           ? 'Shows it in the dashboard again'
                           : 'Hides it from the dashboard',

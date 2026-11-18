@@ -947,7 +947,7 @@ class ActivityProUpsell extends StatelessWidget {
         child: ProLockedPane(
           title: 'Activity',
           body:
-              'Activity is part of OBS Blade Pro - every follow, sub, cheer, '
+              'Activity is part of Oblynx Pro - every follow, sub, cheer, '
               'Super Chat and KICKs gift on your channels in one list, with a '
               'to-thank queue so nobody gets missed on stream.',
 

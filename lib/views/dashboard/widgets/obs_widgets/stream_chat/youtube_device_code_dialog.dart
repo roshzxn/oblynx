@@ -65,7 +65,7 @@ class YouTubeReadOnlyDialog extends StatelessWidget {
     return BaseAdaptiveDialog(
       title: 'Read-only for now',
       body:
-          'Your API key lets OBS Blade read YouTube chat - no sign-in needed '
+          'Your API key lets Oblynx read YouTube chat - no sign-in needed '
           'for that. Sending messages, moderating and your own chat as "You" '
           'need a Google sign-in, and Google only allows that with your own '
           'OAuth client (client id and secret from the Google Cloud Console).',

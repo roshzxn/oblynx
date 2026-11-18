@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:get_it/get_it.dart';
-import '../../../../shared/design/design.dart';
 import '../../../../stores/views/stream_health_alerter_service.dart';
 
 class StreamHealthDialog extends StatefulWidget {
@@ -17,7 +16,6 @@ class StreamHealthDialog extends StatefulWidget {
 class _StreamHealthDialogState extends State<StreamHealthDialog> {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final service = GetIt.instance<StreamHealthAlerterService>();
 
     return BackdropFilter(
@@ -197,7 +195,7 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                         _buildHapticTestTile(
                           title: 'Encoder Overload (Heavy Buzz)',
                           subtitle: 'Alerts when GPU/CPU skips frames',
-                          icon: CupertinoIcons.cpu,
+                          icon: CupertinoIcons.speedometer,
                           color: Colors.orange,
                           onTest: () => service.testHapticPattern(IncidentType.encoderLag),
                         ),

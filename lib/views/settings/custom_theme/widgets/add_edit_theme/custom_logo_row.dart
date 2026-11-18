@@ -77,7 +77,7 @@ class CustomLogoRow extends StatelessWidget {
         ],
       ),
       description:
-          'You can select your own logo which will be shown inside the app bar in the home tab (instead of the OBS Blade one)',
+          'You can select your own logo which will be shown inside the app bar in the home tab (instead of the Oblynx one)',
       buttonText: 'Select',
       onButtonPressed: () {
         ImagePicker()

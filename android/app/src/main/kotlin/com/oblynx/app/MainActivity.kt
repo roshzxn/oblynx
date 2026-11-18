@@ -1,4 +1,4 @@
-package com.kounex.obsBlade
+package com.oblynx.app
 
 import android.content.Context
 import android.content.Intent
@@ -28,7 +28,7 @@ class MainActivity: FlutterActivity() {
     super.configureFlutterEngine(flutterEngine)
     chatTts = ChatTts(
       this,
-      MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.kounex.obsBlade/tts"),
+      MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.oblynx.app/tts"),
     )
   }
 

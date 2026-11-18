@@ -44,7 +44,7 @@ class SettingsView extends StatelessWidget {
                         leading: CupertinoIcons.device_phone_portrait,
                         title: 'Wake Lock',
                         help:
-                            'Keeps the screen on while OBS Blade is open, so the dashboard stays visible. When off, the auto-lock time from your phone settings applies as usual.',
+                            'Keeps the screen on while Oblynx is open, so the dashboard stays visible. When off, the auto-lock time from your phone settings applies as usual.',
                         trailing: BaseAdaptiveSwitch(
                           value: settingsBox.get(
                             SettingsKeys.WakeLock.name,
@@ -63,7 +63,7 @@ class SettingsView extends StatelessWidget {
                         leading: CupertinoIcons.loop,
                         title: 'Unlimited Retries',
                         help:
-                            'When active, OBS Blade will try to reconnect to a lost OBS connection indefinitely instead of aborting when reaching a fixed amount of attempts.',
+                            'When active, Oblynx will try to reconnect to a lost OBS connection indefinitely instead of aborting when reaching a fixed amount of attempts.',
                         trailing: BaseAdaptiveSwitch(
                           value: settingsBox.get(
                             SettingsKeys.UnlimitedReconnects.name,
@@ -81,7 +81,7 @@ class SettingsView extends StatelessWidget {
                         leading: CupertinoIcons.wifi,
                         title: 'Search on Start',
                         help:
-                            'When active, the home screen looks for OBS in your local network each time it opens. To find it, OBS Blade tries the autodiscovery port on every address of your Wi-Fi network - some company or school networks flag that as a network scan. When off, search with the Search button in Autodiscover or by pulling down on the home screen.',
+                            'When active, the home screen looks for OBS in your local network each time it opens. To find it, Oblynx tries the autodiscovery port on every address of your Wi-Fi network - some company or school networks flag that as a network scan. When off, search with the Search button in Autodiscover or by pulling down on the home screen.',
                         trailing: BaseAdaptiveSwitch(
                           value: settingsBox.get(
                             SettingsKeys.AutodiscoverOnStart.name,
@@ -153,7 +153,7 @@ class SettingsView extends StatelessWidget {
                         leadingSize: 26.0,
                         title: 'Studio Mode',
                         help:
-                            'Enables the awareness and usage of the Studio Mode in OBS Blade. Will expose additional settings / buttons in the dashboard.',
+                            'Enables the awareness and usage of the Studio Mode in Oblynx. Will expose additional settings / buttons in the dashboard.',
                         trailing: BaseAdaptiveSwitch(
                           value: settingsBox.get(
                             SettingsKeys.ExposeStudioControls.name,
@@ -293,7 +293,7 @@ class SettingsView extends StatelessWidget {
                         leadingSize: 30.0,
                         title: 'Force non native UI',
                         help:
-                            'OBS Blade started out with mostly using iOS UI components. It is now somewhat adaptive and should be platform agnostic to some degree.\n\nIf, for whatever reason, you want to use the non native elements, turn this on!',
+                            'Oblynx started out with mostly using iOS UI components. It is now somewhat adaptive and should be platform agnostic to some degree.\n\nIf, for whatever reason, you want to use the non native elements, turn this on!',
                         trailing: BaseAdaptiveSwitch(
                           value: settingsBox.get(
                             SettingsKeys.ForceNonNativeElements.name,

@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -31,8 +29,6 @@ class StatisticsView extends StatefulWidget {
 }
 
 class _StatisticsViewState extends State<StatisticsView> {
-  final Random _random = Random();
-
   @override
   void initState() {
     super.initState();
@@ -143,9 +139,6 @@ class _StatisticsViewState extends State<StatisticsView> {
                   ) ~/
                   dataOrder2.kbitsPerSecList.length);
           break;
-        default:
-          sortResult =
-              dataOrder1.listEntryDateMS.last - dataOrder2.listEntryDateMS.last;
       }
 
       return sortResult;

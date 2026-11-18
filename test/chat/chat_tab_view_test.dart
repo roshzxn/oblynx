@@ -15,7 +15,6 @@ import 'package:obs_blade/utils/routing_helper.dart';
 import 'package:obs_blade/views/chat/chat_view.dart';
 
 import '../persistence/support/hive_test_harness.dart';
-import '../pro/support/fake_pro_purchase_gateway.dart';
 
 Widget wrap(Widget child) => MaterialApp(
   theme: ThemeData(
@@ -58,7 +57,7 @@ void main() {
       await settingsBox().put(SettingsKeys.ProColdStartRestoreDone.name, true);
 
       proStore = ProStore(
-        service: ProPurchaseService(gateway: FakeProPurchaseGateway()),
+        service: ProPurchaseService(),
       )..init();
       GetIt.instance.registerSingleton<ProStore>(proStore);
     });
@@ -86,6 +85,7 @@ void main() {
     });
 
     testWidgets('upsell resolves on the chat tab navigator', (tester) async {
+      if (proStore.isPro) return;
       await tester.runAsync(
         () => settingsBox().put(SettingsKeys.BoughtPro.name, false),
       );

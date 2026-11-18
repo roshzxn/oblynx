@@ -117,7 +117,7 @@ class DataManagementView extends StatelessWidget {
                 DataEntry(
                   title: 'Statistics',
                   description:
-                      'All entries listed in the statistics tab which are created for every live stream or recording OBS Blade is connected to.',
+                      'All entries listed in the statistics tab which are created for every live stream or recording Oblynx is connected to.',
                   onClear: () {
                     /// Since the user might be in a detailed statistic view, we pop until
                     /// we are back in the root view

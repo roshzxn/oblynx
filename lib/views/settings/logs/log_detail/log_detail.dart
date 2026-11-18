@@ -94,7 +94,7 @@ class LogDetailView extends StatelessWidget {
       try {
         await Share.shareXFiles([
           XFile(logFile.path),
-        ], subject: 'OBS Blade Log');
+        ], subject: 'Oblynx Log');
       } catch (e) {
         GeneralHelper.advLog(
           'Unable to share log file!\n$e',

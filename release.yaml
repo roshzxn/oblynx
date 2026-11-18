@@ -3,8 +3,8 @@
 # Every store write is a dry run until --yes. Credentials are env var names
 # only (walkthrough: tool/provisioning/CREDENTIALS.md); values never go here.
 app:
-  name: OBS Blade
-  bundleId: com.kounex.obsBlade
+  name: Oblynx
+  bundleId: com.oblynx.app
 
 version:
   source: pubspec

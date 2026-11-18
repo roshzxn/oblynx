@@ -5,10 +5,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'pro_ids.dart';
 
 const MethodChannel kManageSubscriptionsChannel = MethodChannel(
-  'com.kounex.obsBlade/subscriptions',
+  'com.oblynx.app/subscriptions',
 );
 
-const String kAndroidPackageName = 'com.kounex.obsBlade';
+const String kAndroidPackageName = 'com.oblynx.app';
 
 /// The store's subscription page: the App Store account page, or Play's
 /// page for the Pro subscription itself (Play's documented deep link)

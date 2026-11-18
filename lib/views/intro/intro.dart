@@ -108,7 +108,7 @@ class _IntroViewState extends State<IntroView> {
   List<IntroPageData> _pages(BuildContext context) => [
     IntroPageData(
       visual: (active) => WelcomeVisual(active: active),
-      eyebrow: 'Welcome to OBS Blade',
+      eyebrow: 'Welcome to Oblynx',
       title: 'Your OBS,\nin your pocket.',
       body:
           'Control your streams and recordings from your phone or tablet - right next to your setup or across the room.',

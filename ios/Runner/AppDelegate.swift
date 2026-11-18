@@ -69,7 +69,7 @@ final class ChatTts: NSObject, AVSpeechSynthesizerDelegate {
     let tts = ChatTts()
     shared = tts
     let channel = FlutterMethodChannel(
-      name: "com.kounex.obsBlade/tts",
+      name: "com.oblynx.app/tts",
       binaryMessenger: messenger
     )
     channel.setMethodCallHandler { call, result in tts.handle(call, result) }
@@ -436,7 +436,7 @@ final class ChatTts: NSObject, AVSpeechSynthesizerDelegate {
 enum ManageSubscriptions {
   static func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
-      name: "com.kounex.obsBlade/subscriptions",
+      name: "com.oblynx.app/subscriptions",
       binaryMessenger: messenger
     )
     channel.setMethodCallHandler { call, result in

@@ -97,7 +97,7 @@ class ProHero extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'OBS Blade Pro',
+          'Oblynx Pro',
           style: Theme.of(context).textTheme.titleMedium!.copyWith(
             fontWeight: FontWeight.w600,
             letterSpacing: -0.2,

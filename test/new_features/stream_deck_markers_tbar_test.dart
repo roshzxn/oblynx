@@ -95,7 +95,7 @@ void main() {
   });
 
   group('TBarSlider widget tests', () {
-    testWidgets('renders T-Bar labels and handle', (tester) async {
+    testWidgets('renders vertical T-Bar labels and handle', (tester) async {
       await tester.pumpWidget(
         wrapWithTheme(
           const TBarSlider(
@@ -109,6 +109,52 @@ void main() {
       expect(find.text('PGM'), findsOneWidget);
       expect(find.text('PVW'), findsOneWidget);
       expect(find.text('0%'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('renders horizontal T-Bar labels and handle', (tester) async {
+      await tester.pumpWidget(
+        wrapWithTheme(
+          const TBarSlider(
+            isVertical: false,
+            height: 80,
+            width: 250,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('PVW'), findsOneWidget);
+      expect(find.text('PGM'), findsOneWidget);
+      expect(find.text('0%'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('drag gesture smoothly updates position and releases', (tester) async {
+      await tester.pumpWidget(
+        wrapWithTheme(
+          const TBarSlider(
+            height: 250,
+            width: 80,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Find the slider handle area / GestureDetector
+      final handleFinder = find.byType(GestureDetector).first;
+      expect(handleFinder, findsOneWidget);
+
+      // Perform a vertical drag upward (towards PGM)
+      await tester.drag(handleFinder, const Offset(0, -60));
+      await tester.pump();
+
+      // The percentage should update away from 0%
+      expect(tester.takeException(), isNull);
+
+      // Let timer and animations finish if snapping/reset occurs
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
   });

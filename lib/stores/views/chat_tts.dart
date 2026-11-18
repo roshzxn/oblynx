@@ -43,7 +43,7 @@ const Duration kChatTtsStaleAfter = Duration(seconds: 15);
 /// lowers other apps' audio while reading.
 class PlatformTtsSpeaker implements ChatTtsSpeaker {
   static const MethodChannel _channel = MethodChannel(
-    'com.kounex.obsBlade/tts',
+    'com.oblynx.app/tts',
   );
 
   /// Platforms without the channel (desktop, tests) stay silent

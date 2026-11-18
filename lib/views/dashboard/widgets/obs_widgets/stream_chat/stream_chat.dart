@@ -1196,7 +1196,7 @@ class _ChatProUpsell extends StatelessWidget {
             ? '${this.chatType.text} Chat'
             : 'Native ${this.chatType.text} Chat',
         body:
-            'Native chat is part of OBS Blade Pro - unlock it to read, write '
+            'Native chat is part of Oblynx Pro - unlock it to read, write '
             'and moderate right here.',
 
         /// The headline already names this platform's native chat

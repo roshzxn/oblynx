@@ -1,5 +1,5 @@
 name: obs_blade
-description: Control your OBS instance and manage your stream and recording - live!
+description: Oblynx - Control your OBS instance and manage your stream and recording - live!
 # Major.Minor.Patch+YYYYMMDD(XX) - XX = incrementing build (resets with new date)
 version: 4.2.0+2026102003
 
