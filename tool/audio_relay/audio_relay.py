@@ -18,6 +18,7 @@ import platform
 import queue
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -35,7 +36,7 @@ logger = logging.getLogger("audio_relay")
 
 DEFAULT_PORT = 4456
 DEFAULT_HOST = "0.0.0.0"
-CHUNK_SIZE = 2048
+CHUNK_SIZE = 512
 
 
 def detect_default_capture_params() -> tuple[str, str]:
@@ -90,7 +91,7 @@ class StreamBroadcaster:
             return len(self._clients)
 
     def register_client(self) -> queue.Queue:
-        q: queue.Queue = queue.Queue(maxsize=128)
+        q: queue.Queue = queue.Queue(maxsize=3)
         with self._clients_lock:
             self._clients.add(q)
             count = len(self._clients)
@@ -124,16 +125,28 @@ class StreamBroadcaster:
             "-hide_banner",
             "-loglevel", "error",
             "-nostdin",
+            "-fflags", "nobuffer",
+            "-flags", "low_delay",
+            "-probesize", "32",
+            "-analyzeduration", "0",
             "-f", self.input_format,
+        ]
+        if self.input_format == "pulse":
+            cmd.extend(["-fragment_size", "512"])
+        cmd.extend([
             "-i", self.input_device,
             "-ac", "2",
             "-ar", str(self.sample_rate),
             "-c:a", "libmp3lame" if self.codec == "mp3" else "aac",
             "-b:a", self.bitrate,
+        ])
+        if self.codec == "mp3":
+            cmd.extend(["-reservoir", "0"])
+        cmd.extend([
             "-f", "mp3" if self.codec == "mp3" else "adts",
             "-flush_packets", "1",
             "pipe:1",
-        ]
+        ])
 
         logger.info("Starting audio capture: %s", " ".join(cmd))
         try:
@@ -169,12 +182,13 @@ class StreamBroadcaster:
                 with self._clients_lock:
                     for q in list(self._clients):
                         try:
-                            # Drop oldest chunk if client is lagging behind to preserve real-time latency
+                            # Drop old backlog if client is falling behind live audio
                             if q.full():
-                                try:
-                                    q.get_nowait()
-                                except queue.Empty:
-                                    pass
+                                while not q.empty():
+                                    try:
+                                        q.get_nowait()
+                                    except queue.Empty:
+                                        break
                             q.put_nowait(chunk)
                         except queue.Full:
                             pass
@@ -315,11 +329,21 @@ class AudioRelayHandler(BaseHTTPRequestHandler):
 
     def _handle_stream(self) -> None:
         assert broadcaster is not None
+        # Set low-latency TCP options on client socket
+        try:
+            self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        except Exception:
+            pass
+        try:
+            self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)
+        except Exception:
+            pass
+
         q = broadcaster.register_client()
         try:
             self.send_response(HTTPStatus.OK)
             self.send_cors_headers()
-            self.send_header("Content-Type", "audio/mpeg")
+            self.send_header("Content-Type", "audio/mpeg" if broadcaster.codec == "mp3" else "audio/aac")
             self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
             self.send_header("Pragma", "no-cache")
             self.send_header("Connection", "close")
