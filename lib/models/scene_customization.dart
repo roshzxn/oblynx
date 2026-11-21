@@ -50,7 +50,11 @@ const List<SceneIconOption> kSceneIconList = [
   SceneIconOption('flag', 'Intro / Outro', CupertinoIcons.flag),
   SceneIconOption('person', 'Solo', CupertinoIcons.person),
   SceneIconOption('tv', 'Media / Video', CupertinoIcons.tv),
-  SceneIconOption('layers', 'Overlay / Scene', CupertinoIcons.layers),
+  SceneIconOption('record', 'Record', CupertinoIcons.circle_fill),
+  SceneIconOption('broadcast', 'Broadcast / Stream', CupertinoIcons.antenna_radiowaves_left_right),
+  SceneIconOption('play', 'Play / Transition', CupertinoIcons.play_fill),
+  SceneIconOption('bookmark', 'Marker / Bookmark', CupertinoIcons.bookmark_fill),
+  SceneIconOption('bolt', 'Macro / Hotkey', CupertinoIcons.bolt_fill),
 ];
 
 IconData? sceneIconFromName(String? iconKey) {
@@ -58,7 +62,20 @@ IconData? sceneIconFromName(String? iconKey) {
   for (final option in kSceneIconList) {
     if (option.key == iconKey) return option.icon;
   }
-  return null;
+  switch (iconKey) {
+    case 'record':
+      return CupertinoIcons.circle_fill;
+    case 'broadcast':
+      return CupertinoIcons.antenna_radiowaves_left_right;
+    case 'play':
+      return CupertinoIcons.play_fill;
+    case 'bookmark':
+      return CupertinoIcons.bookmark_fill;
+    case 'bolt':
+      return CupertinoIcons.bolt_fill;
+    default:
+      return null;
+  }
 }
 
 /// User customization options for a single OBS scene

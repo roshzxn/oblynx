@@ -7,6 +7,11 @@ import '../utils/stream_marker_helper.dart';
 import 'scene_customization.dart';
 
 enum MacroType {
+  scene,
+  muteToggle,
+  recordToggle,
+  streamToggle,
+  transition,
   hotkey,
   media,
   sourceVisibility,
@@ -65,6 +70,72 @@ class MacroAction {
   Future<void> execute(DashboardStore dashboardStore) async {
     HapticFeedback.mediumImpact();
     switch (type) {
+      case MacroType.scene:
+        final targetScene = payload['sceneName'] as String? ?? title;
+        if (dashboardStore.studioMode) {
+          if (dashboardStore.studioModePreviewSceneName == targetScene) {
+            dashboardStore.sendMutation(
+              RequestType.TriggerStudioModeTransition,
+              label: 'Studio Transition',
+            );
+            dashboardStore.setActiveSceneName(targetScene);
+          } else {
+            dashboardStore.setStudioModePreviewSceneName(targetScene);
+            dashboardStore.sendMutation(
+              RequestType.SetCurrentPreviewScene,
+              fields: {'sceneName': targetScene},
+              label: 'Preview: $targetScene',
+            );
+          }
+        } else {
+          dashboardStore.setActiveSceneName(targetScene);
+          dashboardStore.sendMutation(
+            RequestType.SetCurrentProgramScene,
+            fields: {'sceneName': targetScene},
+            label: 'Scene: $targetScene',
+          );
+        }
+        break;
+
+      case MacroType.muteToggle:
+        String? targetInput = payload['inputName'] as String?;
+        if (targetInput == null || targetInput.isEmpty) {
+          final all = dashboardStore.allInputs;
+          targetInput = all.isNotEmpty ? all.first.inputName : 'Mic/Aux';
+        }
+        final matching = dashboardStore.allInputs.where((i) => i.inputName == targetInput);
+        final isMuted = matching.isNotEmpty ? matching.first.inputMuted : false;
+        dashboardStore.sendMutation(
+          RequestType.SetInputMute,
+          fields: {
+            'inputName': targetInput,
+            'inputMuted': !isMuted,
+          },
+          label: 'Toggle Mute: $targetInput',
+        );
+        break;
+
+      case MacroType.recordToggle:
+        dashboardStore.sendMutation(
+          RequestType.ToggleRecord,
+          label: 'Toggle Recording',
+        );
+        break;
+
+      case MacroType.streamToggle:
+        dashboardStore.sendMutation(
+          RequestType.ToggleStream,
+          label: 'Toggle Stream',
+        );
+        break;
+
+      case MacroType.transition:
+        dashboardStore.sendMutation(
+          RequestType.TriggerStudioModeTransition,
+          label: 'Studio Transition',
+        );
+        break;
+
       case MacroType.hotkey:
         final hotkeyName = payload['hotkeyName'] as String?;
         if (hotkeyName != null && hotkeyName.isNotEmpty) {

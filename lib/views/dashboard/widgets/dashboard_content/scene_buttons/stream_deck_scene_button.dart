@@ -87,8 +87,24 @@ class _StreamDeckSceneButtonState extends State<StreamDeckSceneButton>
       return;
     }
 
-    // In Studio Mode, single-tap switches preview immediately, and double-tap executes quick transition
+    // In Studio Mode:
+    // - If scene is already in Preview, tap transitions it to live Program
+    // - Double-tap executes quick transition directly
+    // - Otherwise, sets scene as Preview
     if (dashboardStore.studioMode) {
+      final bool isCurrentPreview =
+          dashboardStore.studioModePreviewSceneName == widget.scene.sceneName;
+
+      if (isCurrentPreview) {
+        HapticFeedback.heavyImpact();
+        dashboardStore.sendMutation(
+          RequestType.TriggerStudioModeTransition,
+          label: 'Studio Transition',
+        );
+        dashboardStore.setActiveSceneName(widget.scene.sceneName);
+        return;
+      }
+
       final now = DateTime.now();
       final isDoubleTap = _lastStudioTapTime != null &&
           now.difference(_lastStudioTapTime!).inMilliseconds < 450;

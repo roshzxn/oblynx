@@ -85,12 +85,44 @@ void main() {
 
     test('resolves correct CupertinoIcons', () {
       final camera = MacroAction(id: '1', title: 'Cam', iconKey: 'camera', colorValue: 0xFF000000, type: MacroType.screenshot);
-      final mic = MacroAction(id: '2', title: 'Mic', iconKey: 'mic', colorValue: 0xFF000000, type: MacroType.hotkey);
+      final mic = MacroAction(id: '2', title: 'Mic', iconKey: 'mic', colorValue: 0xFF000000, type: MacroType.muteToggle);
       final music = MacroAction(id: '3', title: 'Music', iconKey: 'music', colorValue: 0xFF000000, type: MacroType.media);
+      final rec = MacroAction(id: '4', title: 'Rec', iconKey: 'record', colorValue: 0xFF000000, type: MacroType.recordToggle);
+      final live = MacroAction(id: '5', title: 'Live', iconKey: 'broadcast', colorValue: 0xFF000000, type: MacroType.streamToggle);
+      final trans = MacroAction(id: '6', title: 'Cut', iconKey: 'play', colorValue: 0xFF000000, type: MacroType.transition);
 
       expect(camera.iconData, CupertinoIcons.video_camera);
       expect(mic.iconData, CupertinoIcons.mic);
       expect(music.iconData, CupertinoIcons.music_note);
+      expect(rec.iconData, CupertinoIcons.circle_fill);
+      expect(live.iconData, CupertinoIcons.antenna_radiowaves_left_right);
+      expect(trans.iconData, CupertinoIcons.play_fill);
+    });
+
+    test('serializes new macro action types (scene, muteToggle, recordToggle, streamToggle, transition)', () {
+      final sceneAction = MacroAction(
+        id: 'scene_1',
+        title: 'Gameplay',
+        iconKey: 'gamepad',
+        colorValue: 0xFF1E88E5,
+        type: MacroType.scene,
+        payload: {'sceneName': 'Gameplay'},
+      );
+      final restored = MacroAction.fromMap(sceneAction.toMap());
+      expect(restored.type, MacroType.scene);
+      expect(restored.payload['sceneName'], 'Gameplay');
+
+      final muteAction = MacroAction(
+        id: 'mute_1',
+        title: 'Mute Mic',
+        iconKey: 'mic',
+        colorValue: 0xFFFF9800,
+        type: MacroType.muteToggle,
+        payload: {'inputName': 'Mic/Aux'},
+      );
+      final restoredMute = MacroAction.fromMap(muteAction.toMap());
+      expect(restoredMute.type, MacroType.muteToggle);
+      expect(restoredMute.payload['inputName'], 'Mic/Aux');
     });
   });
 

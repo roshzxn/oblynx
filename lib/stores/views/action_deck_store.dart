@@ -25,53 +25,47 @@ class ActionDeckStore {
     if (rawList.isEmpty) {
       final defaults = [
         MacroAction(
-          id: 'def_1',
+          id: 'def_rec',
+          title: 'Record',
+          iconKey: 'record',
+          colorValue: 0xFFE53935, // Red
+          type: MacroType.recordToggle,
+        ),
+        MacroAction(
+          id: 'def_stream',
+          title: 'Stream',
+          iconKey: 'broadcast',
+          colorValue: 0xFF43A047, // Green
+          type: MacroType.streamToggle,
+        ),
+        MacroAction(
+          id: 'def_mute',
+          title: 'Mute Mic',
+          iconKey: 'mic',
+          colorValue: 0xFFFF9800, // Orange
+          type: MacroType.muteToggle,
+        ),
+        MacroAction(
+          id: 'def_trans',
+          title: 'Transition',
+          iconKey: 'play',
+          colorValue: 0xFF8E24AA, // Purple
+          type: MacroType.transition,
+        ),
+        MacroAction(
+          id: 'def_snap',
           title: 'Screenshot',
           iconKey: 'camera',
-          colorValue: 0xFF2196F3, // Blue
+          colorValue: 0xFF1E88E5, // Blue
           type: MacroType.screenshot,
         ),
         MacroAction(
-          id: 'def_2',
+          id: 'def_marker',
           title: 'Highlight',
           iconKey: 'bookmark',
           colorValue: 0xFFFFB300, // Amber
           type: MacroType.marker,
           payload: {'tag': 'Highlight'},
-        ),
-        MacroAction(
-          id: 'def_3',
-          title: 'Studio Mode',
-          iconKey: 'layers',
-          colorValue: 0xFF9C27B0, // Purple
-          type: MacroType.studioMode,
-        ),
-        MacroAction(
-          id: 'def_4',
-          title: 'Mute Mic',
-          iconKey: 'mic',
-          colorValue: 0xFFF44336, // Red
-          type: MacroType.hotkey,
-          payload: {'hotkeyName': 'OBSBasic.MuteMic'},
-        ),
-        MacroAction(
-          id: 'def_5',
-          title: 'Play Music',
-          iconKey: 'music',
-          colorValue: 0xFF4CAF50, // Green
-          type: MacroType.media,
-          payload: {
-            'inputName': 'Music',
-            'mediaAction': 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART',
-          },
-        ),
-        MacroAction(
-          id: 'def_6',
-          title: 'Funny Clip',
-          iconKey: 'star',
-          colorValue: 0xFFFF9800, // Orange
-          type: MacroType.marker,
-          payload: {'tag': 'Funny'},
         ),
       ];
       actions.addAll(defaults);
@@ -79,10 +73,25 @@ class ActionDeckStore {
     } else {
       for (final item in rawList) {
         try {
+          MacroAction? action;
           if (item is String) {
-            actions.add(MacroAction.fromJson(item));
+            action = MacroAction.fromJson(item);
           } else if (item is Map) {
-            actions.add(MacroAction.fromMap(Map<String, dynamic>.from(item)));
+            action = MacroAction.fromMap(Map<String, dynamic>.from(item));
+          }
+          if (action != null) {
+            // Auto-heal legacy non-functional hotkey to native muteToggle
+            if (action.type == MacroType.hotkey &&
+                action.payload['hotkeyName'] == 'OBSBasic.MuteMic') {
+              action = MacroAction(
+                id: action.id,
+                title: action.title,
+                iconKey: 'mic',
+                colorValue: action.colorValue,
+                type: MacroType.muteToggle,
+              );
+            }
+            actions.add(action);
           }
         } catch (_) {}
       }
