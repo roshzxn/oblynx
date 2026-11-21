@@ -55,7 +55,14 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textColors = theme.extension<AppTextColors>()!;
-    final accent = theme.colorScheme.primary;
+    final statusColors = theme.extension<AppStatusColors>()!;
+    final accent =
+        theme.buttonTheme.colorScheme?.secondary ?? theme.colorScheme.primary;
+
+    final Color cardColor = theme.cardColor;
+    final Color borderColor =
+        (cardColor.computeLuminance() <= 0.2 ? Colors.white : Colors.black)
+            .withValues(alpha: 0.07);
 
     return Observer(
       builder: (context) {
@@ -79,22 +86,22 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: isMonitoring
-                        ? Colors.tealAccent.withValues(alpha: 0.15)
+                        ? statusColors.live.withValues(alpha: 0.15)
                         : accent.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: isMonitoring
-                          ? Colors.tealAccent
+                          ? statusColors.live.withValues(alpha: 0.6)
                           : Colors.transparent,
-                      width: 2,
+                      width: 1.5,
                     ),
                   ),
                   child: Icon(
-                    isMonitoring
-                        ? CupertinoIcons.headphones
+                    isMuted
+                        ? CupertinoIcons.volume_off
                         : CupertinoIcons.headphones,
-                    color: isMonitoring ? Colors.tealAccent : accent,
-                    size: 24,
+                    color: isMonitoring ? statusColors.live : accent,
+                    size: 22,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -130,26 +137,36 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
             const SizedBox(height: AppSpacing.md),
 
             // Host Relay Health Card
-            _buildRelayStatusCard(context, textColors, relayStatus, latencyMs),
+            _buildRelayStatusCard(
+              context,
+              textColors,
+              statusColors,
+              relayStatus,
+              latencyMs,
+            ),
 
             const SizedBox(height: AppSpacing.lg),
 
             // Primary Play / Stop Listening Button
             SizedBox(
-              height: 52,
+              height: 48,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isMonitoring
-                      ? Colors.teal.shade700
-                      : (relayStatus == 'offline' ? theme.cardColor : accent),
-                  foregroundColor: Colors.white,
+                      ? statusColors.destructive.withValues(alpha: 0.2)
+                      : (relayStatus == 'offline' ? cardColor : accent),
+                  foregroundColor: isMonitoring
+                      ? statusColors.destructiveText
+                      : Colors.white,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     side: BorderSide(
                       color: isMonitoring
-                          ? Colors.tealAccent
-                          : Colors.transparent,
-                      width: 1.5,
+                          ? statusColors.destructiveText.withValues(alpha: 0.5)
+                          : (relayStatus == 'offline'
+                                ? borderColor
+                                : Colors.transparent),
                     ),
                   ),
                 ),
@@ -158,8 +175,8 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                     : () => _monitorStore.toggleMonitoring(),
                 icon: isConnecting
                     ? const SizedBox(
-                        width: 20,
-                        height: 20,
+                        width: 18,
+                        height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: Colors.white,
@@ -169,7 +186,7 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                         isMonitoring
                             ? CupertinoIcons.stop_fill
                             : CupertinoIcons.play_arrow_solid,
-                        size: 22,
+                        size: 20,
                       ),
                 label: Text(
                   isConnecting
@@ -178,7 +195,7 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                             ? 'Stop Monitoring'
                             : 'Start Live Monitoring'),
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -191,11 +208,9 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: theme.cardColor,
+                color: cardColor,
                 borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: theme.dividerColor.withValues(alpha: 0.1),
-                ),
+                border: Border.all(color: borderColor),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,7 +228,7 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                                       : CupertinoIcons.volume_down),
                             size: 18,
                             color: isMuted
-                                ? Colors.redAccent
+                                ? statusColors.destructiveText
                                 : textColors.textPrimary,
                           ),
                           const SizedBox(width: AppSpacing.xs),
@@ -228,9 +243,12 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                       Text(
                         isMuted ? 'MUTED' : '${(volume * 100).round()}%',
                         style: TextStyle(
-                          color: isMuted ? Colors.redAccent : accent,
+                          color: isMuted
+                              ? statusColors.destructiveText
+                              : textColors.accentText,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
+                          fontFeatures: kTabularFigures,
                         ),
                       ),
                     ],
@@ -244,7 +262,7 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                           isMuted
                               ? CupertinoIcons.volume_off
                               : CupertinoIcons.volume_up,
-                          color: isMuted ? Colors.redAccent : null,
+                          color: isMuted ? statusColors.destructiveText : null,
                         ),
                         onPressed: () => _monitorStore.toggleMute(),
                       ),
@@ -253,7 +271,6 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                           value: isMuted ? 0.0 : volume,
                           min: 0.0,
                           max: 1.0,
-                          activeColor: isMuted ? Colors.redAccent : accent,
                           onChanged: (val) {
                             if (isMuted) _monitorStore.toggleMute();
                             _monitorStore.setVolume(val);
@@ -272,11 +289,9 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: theme.cardColor,
+                color: cardColor,
                 borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: theme.dividerColor.withValues(alpha: 0.1),
-                ),
+                border: Border.all(color: borderColor),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,6 +474,7 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
   Widget _buildRelayStatusCard(
     BuildContext context,
     AppTextColors textColors,
+    AppStatusColors statusColors,
     String status,
     int? latencyMs,
   ) {
@@ -468,13 +484,13 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: isOnline
-            ? Colors.green.withValues(alpha: 0.08)
-            : Colors.amber.withValues(alpha: 0.08),
+            ? statusColors.live.withValues(alpha: 0.08)
+            : statusColors.warning.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(
           color: isOnline
-              ? Colors.green.withValues(alpha: 0.3)
-              : Colors.amber.withValues(alpha: 0.3),
+              ? statusColors.live.withValues(alpha: 0.3)
+              : statusColors.warning.withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -487,14 +503,14 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                 height: 8,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isOnline ? Colors.greenAccent : Colors.amberAccent,
+                  color: isOnline ? statusColors.live : statusColors.warning,
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 isOnline ? 'HOST RELAY ONLINE' : 'HOST RELAY NOT DETECTED',
                 style: TextStyle(
-                  color: isOnline ? Colors.greenAccent : Colors.amberAccent,
+                  color: isOnline ? statusColors.live : statusColors.warning,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                   letterSpacing: 0.6,

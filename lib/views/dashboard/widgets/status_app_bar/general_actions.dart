@@ -20,6 +20,7 @@ import '../../../../types/enums/settings_keys.dart';
 import '../../../../utils/modal_handler.dart';
 import '../../../../utils/network_helper.dart';
 import '../../services/record_stream.dart';
+import '../audio_monitor/audio_monitor_sheet.dart';
 import '../dialogs/save_edit_connection.dart';
 
 class GeneralActions extends StatelessWidget {
@@ -283,6 +284,17 @@ class GeneralActions extends StatelessWidget {
                               ),
                             );
                           },
+                  ),
+                  AppBarActionEntry(
+                    title: 'Live Audio Monitor',
+                    leadingIcon: CupertinoIcons.headphones,
+                    onAction: () {
+                      ModalHandler.showBaseCupertinoBottomSheet(
+                        context: context,
+                        modalWidgetBuilder: (context, controller) =>
+                            AudioMonitorSheet(controller: controller),
+                      );
+                    },
                   ),
                   AppBarActionEntry(
                     title: '${newConnection ? 'Save' : 'Edit'} Connection',

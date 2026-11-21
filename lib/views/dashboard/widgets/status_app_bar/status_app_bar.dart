@@ -102,9 +102,14 @@ class StatusAppBar extends StatelessWidget {
                   ),
                 ),
               ),
-              const AudioMonitorButton(compact: true),
-              const SizedBox(width: AppSpacing.xs),
-              const GeneralActions(),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: const [
+                  AudioMonitorButton(compact: true),
+                  SizedBox(width: AppSpacing.xs),
+                  GeneralActions(),
+                ],
+              ),
             ],
           ),
           Text(

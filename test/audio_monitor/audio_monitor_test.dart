@@ -6,6 +6,7 @@ import 'package:obs_blade/shared/design/design.dart';
 import 'package:obs_blade/stores/views/audio_monitor_store.dart';
 import 'package:obs_blade/utils/audio_monitor/audio_stream_player.dart';
 import 'package:obs_blade/views/dashboard/widgets/audio_monitor/audio_monitor_button.dart';
+import 'package:obs_blade/views/dashboard/widgets/audio_monitor/audio_monitor_card.dart';
 
 class MockTestAudioPlayer implements AudioStreamPlayer {
   String? playedUrl;
@@ -210,6 +211,43 @@ void main() {
 
       expect(find.text('Muted'), findsOneWidget);
       expect(find.byIcon(CupertinoIcons.volume_off), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await store.stopMonitoring();
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('AudioMonitorCard widget tests', () {
+    testWidgets(
+      'renders card with Live Monitor title and Ready/Listen action',
+      (tester) async {
+        await tester.pumpWidget(wrapWithTheme(const AudioMonitorCard()));
+        await tester.pump();
+
+        expect(find.text('Live Monitor'), findsOneWidget);
+        expect(find.text('Listen'), findsOneWidget);
+        expect(find.byIcon(CupertinoIcons.headphones), findsOneWidget);
+        expect(find.byIcon(CupertinoIcons.slider_horizontal_3), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('tap Listen toggles monitoring and shows volume controls', (
+      tester,
+    ) async {
+      await tester.pumpWidget(wrapWithTheme(const AudioMonitorCard()));
+      await tester.pump();
+
+      // Tap Listen button
+      await tester.tap(find.text('Listen'));
+      await tester.pump();
+
+      expect(store.isMonitoring, isTrue);
+      expect(find.text('Stop'), findsOneWidget);
+      expect(find.text('LIVE'), findsOneWidget);
+      // Volume slider should now be visible
+      expect(find.byType(Slider), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await store.stopMonitoring();
