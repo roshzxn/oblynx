@@ -376,6 +376,12 @@ enum SettingsKeys {
   /// 1.0 = bottom (default)
   StreamingModeChatToggleDyFraction,
 
+  /// [double]: Live audio monitor headphone playback volume (0.0 .. 1.0)
+  AudioMonitorVolume,
+
+  /// [String]: Optional custom host audio relay URL (default: null, auto-derives from OBS host:4456)
+  AudioMonitorCustomUrl,
+
   /// ******************************************************************************
   /// "Don't show dialog again" - settings set by user by checkbox in dialog
   /// IMPORTANT: Name should always start with 'DontShow'/'dont-show'
@@ -737,9 +743,12 @@ enum SettingsKeys {
     SettingsKeys.StreamMarkersHistory: 'stream-markers-history',
     SettingsKeys.CustomMacroActions: 'custom-macro-actions',
     SettingsKeys.StreamAlertAudioClipping: 'stream-alert-audio-clipping',
-    SettingsKeys.StreamAlertNetworkCongestion: 'stream-alert-network-congestion',
+    SettingsKeys.StreamAlertNetworkCongestion:
+        'stream-alert-network-congestion',
     SettingsKeys.StreamAlertEncoderLag: 'stream-alert-encoder-lag',
     SettingsKeys.StreamAlertLowDiskSpace: 'stream-alert-low-disk-space',
     SettingsKeys.StreamAlertHaptics: 'stream-alert-haptics',
+    SettingsKeys.AudioMonitorVolume: 'audio-monitor-volume',
+    SettingsKeys.AudioMonitorCustomUrl: 'audio-monitor-custom-url',
   }[this]!;
 }

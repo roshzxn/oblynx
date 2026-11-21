@@ -5,6 +5,7 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -23,6 +24,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity: FlutterActivity() {
   private var chatTts: ChatTts? = null
+  private var audioMonitor: AudioMonitorPlayer? = null
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
@@ -30,11 +32,17 @@ class MainActivity: FlutterActivity() {
       this,
       MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.oblynx.app/tts"),
     )
+    audioMonitor = AudioMonitorPlayer(
+      this,
+      MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.oblynx.app/audio_monitor"),
+    )
   }
 
   override fun onDestroy() {
     chatTts?.shutdown()
     chatTts = null
+    audioMonitor?.shutdown()
+    audioMonitor = null
     super.onDestroy()
   }
 }
@@ -485,3 +493,91 @@ class ChatTts(context: Context, channel: MethodChannel) : MethodChannel.MethodCa
     engine = null
   }
 }
+
+/**
+ * Remote live audio monitor stream player using Android MediaPlayer.
+ */
+class AudioMonitorPlayer(
+  private val context: Context,
+  channel: MethodChannel,
+) : MethodChannel.MethodCallHandler {
+  private val main = Handler(Looper.getMainLooper())
+  private var player: MediaPlayer? = null
+  private var currentVolume = 1.0f
+
+  init {
+    channel.setMethodCallHandler(this)
+  }
+
+  override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+    when (call.method) {
+      "play" -> {
+        val url = call.argument<String>("url")
+        val vol = (call.argument<Double>("volume")?.toFloat() ?: 1.0f).coerceIn(0.0f, 1.0f)
+        currentVolume = vol
+        if (url != null) {
+          startPlayback(url, vol, result)
+        } else {
+          result.error("INVALID_ARGS", "Missing stream url", null)
+        }
+      }
+      "setVolume" -> {
+        val vol = (call.argument<Double>("volume")?.toFloat() ?: 1.0f).coerceIn(0.0f, 1.0f)
+        currentVolume = vol
+        player?.setVolume(vol, vol)
+        result.success(true)
+      }
+      "stop" -> {
+        stopPlayback()
+        result.success(true)
+      }
+      else -> result.notImplemented()
+    }
+  }
+
+  private fun startPlayback(url: String, volume: Float, result: MethodChannel.Result) {
+    stopPlayback()
+    try {
+      val mp = MediaPlayer().apply {
+        setAudioAttributes(
+          AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+            .build()
+        )
+        setDataSource(url)
+        setVolume(volume, volume)
+        setOnPreparedListener {
+          it.start()
+          result.success(true)
+        }
+        setOnErrorListener { _, what, extra ->
+          stopPlayback()
+          false
+        }
+        prepareAsync()
+      }
+      player = mp
+    } catch (e: Exception) {
+      result.error("PLAY_ERROR", e.message, null)
+    }
+  }
+
+  private fun stopPlayback() {
+    try {
+      player?.apply {
+        if (isPlaying) {
+          stop()
+        }
+        reset()
+        release()
+      }
+    } catch (_: Exception) {}
+    player = null
+  }
+
+  fun shutdown() {
+    stopPlayback()
+  }
+}
+

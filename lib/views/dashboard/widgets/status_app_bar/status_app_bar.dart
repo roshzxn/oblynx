@@ -13,6 +13,7 @@ import '../../../../utils/modal_handler.dart';
 import '../../../../utils/routing_helper.dart';
 import 'general_actions.dart';
 import 'on_air_status_cluster.dart';
+import '../audio_monitor/audio_monitor_button.dart';
 
 /// Height of the LIVE/REC pills row pinned as the app bar's `bottom` -
 /// the dashboard's toast anchor needs the exact number to sit below the
@@ -101,6 +102,8 @@ class StatusAppBar extends StatelessWidget {
                   ),
                 ),
               ),
+              const AudioMonitorButton(compact: true),
+              const SizedBox(width: AppSpacing.xs),
               const GeneralActions(),
             ],
           ),

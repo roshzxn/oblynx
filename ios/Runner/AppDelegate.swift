@@ -14,6 +14,9 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ChatTts") {
       ChatTts.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AudioMonitor") {
+      AudioMonitorPlayer.register(messenger: registrar.messenger())
+    }
   }
 }
 
@@ -468,3 +471,57 @@ enum ManageSubscriptions {
     }
   }
 }
+
+final class AudioMonitorPlayer: NSObject {
+  private static var shared: AudioMonitorPlayer?
+  private var player: AVPlayer?
+
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "com.oblynx.app/audio_monitor", binaryMessenger: messenger)
+    let instance = AudioMonitorPlayer()
+    shared = instance
+    channel.setMethodCallHandler { call, result in
+      instance.handle(call: call, result: result)
+    }
+  }
+
+  func handle(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
+    case "play":
+      guard let args = call.arguments as? [String: Any],
+            let urlStr = args["url"] as? String,
+            let url = URL(string: urlStr) else {
+        result(FlutterError(code: "INVALID_ARGS", message: "Missing url", details: nil))
+        return
+      }
+      let vol = Float(args["volume"] as? Double ?? 1.0)
+      stopPlayback()
+      let item = AVPlayerItem(url: url)
+      let p = AVPlayer(playerItem: item)
+      p.volume = max(0.0, min(1.0, vol))
+      p.automaticallyWaitsToMinimizeStalling = false
+      p.play()
+      player = p
+      result(true)
+    case "setVolume":
+      guard let args = call.arguments as? [String: Any],
+            let vol = args["volume"] as? Double else {
+        result(false)
+        return
+      }
+      player?.volume = max(0.0, min(1.0, Float(vol)))
+      result(true)
+    case "stop":
+      stopPlayback()
+      result(true)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func stopPlayback() {
+    player?.pause()
+    player = nil
+  }
+}
+

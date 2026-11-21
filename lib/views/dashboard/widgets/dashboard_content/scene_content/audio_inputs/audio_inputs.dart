@@ -9,6 +9,7 @@ import '../../../../../../stores/views/dashboard.dart';
 import '../placeholder_scene_item.dart';
 import '../visibility_slide_wrapper.dart';
 import 'audio_slider.dart';
+import '../../../audio_monitor/audio_monitor_button.dart';
 
 class AudioInputs extends StatefulWidget {
   const AudioInputs({super.key});
@@ -46,7 +47,10 @@ class _AudioInputsState extends State<AudioInputs>
                   physics: const ClampingScrollPhysics(),
                   padding: const EdgeInsets.only(top: AppSpacing.md),
                   children: [
-                    const _AudioSectionHeader(label: 'Global'),
+                    const _AudioSectionHeader(
+                      label: 'Global',
+                      trailing: AudioMonitorButton(compact: false),
+                    ),
                     Column(
                       children: dashboardStore.globalInputs.isNotEmpty
                           ? dashboardStore.globalInputs.indexed.map((entry) {
@@ -111,8 +115,9 @@ class _AudioInputsState extends State<AudioInputs>
 /// centered labels
 class _AudioSectionHeader extends StatelessWidget {
   final String label;
+  final Widget? trailing;
 
-  const _AudioSectionHeader({required this.label});
+  const _AudioSectionHeader({required this.label, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -123,15 +128,18 @@ class _AudioSectionHeader extends StatelessWidget {
         top: AppSpacing.lg,
         bottom: AppSpacing.sm,
       ),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          this.label.toUpperCase(),
-          style: Theme.of(context).textTheme.labelSmall!.copyWith(
-            color: Theme.of(context).extension<AppTextColors>()!.textTertiary,
-            letterSpacing: 0.8,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            this.label.toUpperCase(),
+            style: Theme.of(context).textTheme.labelSmall!.copyWith(
+              color: Theme.of(context).extension<AppTextColors>()!.textTertiary,
+              letterSpacing: 0.8,
+            ),
           ),
-        ),
+          if (this.trailing != null) this.trailing!,
+        ],
       ),
     );
   }
