@@ -538,6 +538,8 @@ class AudioMonitorPlayer(
   private fun startPlayback(url: String, volume: Float, result: MethodChannel.Result) {
     stopPlayback()
     try {
+      android.util.Log.i("AudioMonitorPlayer", "Starting playback for stream URL: $url")
+      var hasReplied = false
       val mp = MediaPlayer().apply {
         setAudioAttributes(
           AudioAttributes.Builder()
@@ -548,17 +550,27 @@ class AudioMonitorPlayer(
         setDataSource(url)
         setVolume(volume, volume)
         setOnPreparedListener {
-          it.start()
-          result.success(true)
+          if (!hasReplied) {
+            hasReplied = true
+            android.util.Log.i("AudioMonitorPlayer", "Stream prepared successfully, starting playback")
+            it.start()
+            result.success(true)
+          }
         }
         setOnErrorListener { _, what, extra ->
+          android.util.Log.e("AudioMonitorPlayer", "MediaPlayer playback error: what=$what, extra=$extra")
+          if (!hasReplied) {
+            hasReplied = true
+            result.error("PLAY_ERROR", "MediaPlayer error: what=$what, extra=$extra", null)
+          }
           stopPlayback()
-          false
+          true
         }
         prepareAsync()
       }
       player = mp
     } catch (e: Exception) {
+      android.util.Log.e("AudioMonitorPlayer", "Failed to initialize playback: ${e.message}", e)
       result.error("PLAY_ERROR", e.message, null)
     }
   }

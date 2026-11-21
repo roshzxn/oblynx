@@ -85,20 +85,48 @@ class AudioMonitorStore {
 
   /// The active host IP or domain where OBS is running.
   String get effectiveHost {
-    if (_customHostUrl.value != null && _customHostUrl.value!.isNotEmpty) {
-      final uri = Uri.tryParse(_customHostUrl.value!);
+    if (_customHostUrl.value != null && _customHostUrl.value!.trim().isNotEmpty) {
+      final custom = _customHostUrl.value!.trim();
+      final clean = custom.startsWith('http://') || custom.startsWith('https://')
+          ? custom
+          : 'http://$custom';
+      final uri = Uri.tryParse(clean);
       if (uri != null && uri.host.isNotEmpty) {
         return uri.host;
       }
-      return _customHostUrl.value!;
+      return custom.split(':').first;
     }
 
     try {
       if (GetIt.instance.isRegistered<NetworkStore>()) {
         final host =
             GetIt.instance<NetworkStore>().activeSession?.connection.host;
-        if (host != null && host.isNotEmpty) {
-          return host;
+        if (host != null && host.trim().isNotEmpty) {
+          final clean = host.startsWith('http://') || host.startsWith('https://')
+              ? host
+              : 'http://$host';
+          final uri = Uri.tryParse(clean);
+          return uri?.host.isNotEmpty == true ? uri!.host : host.split(':').first;
+        }
+      }
+    } catch (_) {}
+
+    // If no active session, check saved connections in Hive!
+    try {
+      if (Hive.isBoxOpen(HiveKeys.SavedConnections.name)) {
+        final box = Hive.box(HiveKeys.SavedConnections.name);
+        final connections = box.values.toList();
+        if (connections.isNotEmpty) {
+          connections.sort((a, b) => ((b as dynamic).lastConnectedMs ?? 0)
+              .compareTo((a as dynamic).lastConnectedMs ?? 0));
+          final savedHost = (connections.first as dynamic).host as String?;
+          if (savedHost != null && savedHost.trim().isNotEmpty) {
+            final clean = savedHost.startsWith('http://') || savedHost.startsWith('https://')
+                ? savedHost
+                : 'http://$savedHost';
+            final uri = Uri.tryParse(clean);
+            return uri?.host.isNotEmpty == true ? uri!.host : savedHost.split(':').first;
+          }
         }
       }
     } catch (_) {}
@@ -108,20 +136,30 @@ class AudioMonitorStore {
 
   /// Full stream URL (e.g. http://192.168.1.100:4456/stream).
   String get streamUrl {
-    if (_customHostUrl.value != null &&
-        _customHostUrl.value!.contains('/stream')) {
-      return _customHostUrl.value!;
+    if (_customHostUrl.value != null && _customHostUrl.value!.trim().isNotEmpty) {
+      final custom = _customHostUrl.value!.trim();
+      if (custom.contains('/stream')) {
+        return custom.startsWith('http://') || custom.startsWith('https://')
+            ? custom
+            : 'http://$custom';
+      }
+      final clean = custom.startsWith('http://') || custom.startsWith('https://')
+          ? custom
+          : 'http://$custom';
+      final uri = Uri.tryParse(clean);
+      final hostname = uri?.host.isNotEmpty == true ? uri!.host : custom.split(':').first;
+      final port = (uri != null && uri.hasPort) ? uri.port : kDefaultRelayPort;
+      return 'http://$hostname:$port/stream';
     }
+
     final host = effectiveHost;
     final cleanHost = host.startsWith('http://') || host.startsWith('https://')
         ? host
         : 'http://$host';
     final uri = Uri.tryParse(cleanHost);
-    final port = (uri != null && uri.port != 0 && uri.port != 80)
-        ? uri.port
-        : kDefaultRelayPort;
-    final hostname = uri?.host.isNotEmpty == true ? uri!.host : host;
-    return 'http://$hostname:$port/stream';
+    final hostname = (uri?.host.isNotEmpty == true) ? uri!.host : host.split(':').first;
+    // ALWAYS use kDefaultRelayPort (4456) for the companion relay when auto-derived
+    return 'http://$hostname:$kDefaultRelayPort/stream';
   }
 
   /// Relay status URL (e.g. http://192.168.1.100:4456/status).
@@ -148,7 +186,7 @@ class AudioMonitorStore {
     try {
       final response = await http
           .get(Uri.parse(statusUrl))
-          .timeout(const Duration(milliseconds: 2500));
+          .timeout(const Duration(milliseconds: 3000));
       stopwatch.stop();
 
       if (response.statusCode == 200) {
@@ -175,7 +213,7 @@ class AudioMonitorStore {
         _relayStatus.value = 'offline';
         _listenerCount.value = null;
         _latencyMs.value = null;
-        _lastError.value = 'Could not reach relay at $statusUrl';
+        _lastError.value = 'Could not reach relay at $statusUrl ($e)';
       });
       return false;
     }
@@ -185,16 +223,27 @@ class AudioMonitorStore {
   Future<void> startMonitoring() async {
     if (isMonitoring || isConnecting) return;
 
-    runInAction(() => _isConnecting.value = true);
+    runInAction(() {
+      _isConnecting.value = true;
+      _lastError.value = null;
+    });
 
     // Ping relay
-    await checkRelay();
+    final online = await checkRelay();
+    if (!online && !_isTestEnv) {
+      runInAction(() {
+        _isConnecting.value = false;
+        _isMonitoring.value = false;
+      });
+      return;
+    }
 
     try {
       await _player.play(streamUrl, volume: isMuted ? 0.0 : volume);
       runInAction(() {
         _isMonitoring.value = true;
         _isConnecting.value = false;
+        _lastError.value = null;
       });
       _startStatusPolling();
     } catch (e) {

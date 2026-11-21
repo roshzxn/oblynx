@@ -479,6 +479,7 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
     int? latencyMs,
   ) {
     final isOnline = status == 'online';
+    final is127 = _monitorStore.effectiveHost == '127.0.0.1';
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -529,10 +530,29 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
               const SizedBox(width: 8),
               InkWell(
                 onTap: () => _monitorStore.checkRelay(),
-                child: const Icon(CupertinoIcons.refresh, size: 14),
+                child: const Icon(CupertinoIcons.refresh, size: 16),
               ),
             ],
           ),
+          const SizedBox(height: 6),
+          Text(
+            'Target: ${_monitorStore.streamUrl}',
+            style: TextStyle(
+              color: textColors.textTertiary,
+              fontSize: 11,
+              fontFamily: 'monospace',
+            ),
+          ),
+          if (_monitorStore.lastError != null && !isOnline) ...[
+            const SizedBox(height: 4),
+            Text(
+              _monitorStore.lastError!,
+              style: TextStyle(
+                color: statusColors.destructiveText,
+                fontSize: 11,
+              ),
+            ),
+          ],
           if (isOnline) ...[
             const SizedBox(height: 6),
             Text(
@@ -540,9 +560,31 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
               style: TextStyle(color: textColors.textSecondary, fontSize: 12),
             ),
           ] else ...[
+            if (is127) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: statusColors.warning.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(
+                  children: [
+                    Icon(CupertinoIcons.info_circle_fill, size: 16, color: statusColors.warning),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Targeting localhost (127.0.0.1). On mobile, enter your PC\'s Wi-Fi IP address (e.g. 192.168.1.98) below or connect to OBS first.',
+                        style: TextStyle(color: textColors.textPrimary, fontSize: 11),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             Text(
-              'The companion relay captures OBS monitoring audio and streams it to this device.',
+              'Ensure the companion relay is running on your host machine:',
               style: TextStyle(color: textColors.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 6),
