@@ -112,9 +112,7 @@ class _UserCardHistoryListState extends State<UserCardHistoryList> {
                     minHeight: kMinInteractiveDimensionCupertino,
                   ),
                   alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.xs,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Text(
                     label,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(

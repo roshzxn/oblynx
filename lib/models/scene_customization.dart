@@ -45,15 +45,31 @@ const List<SceneIconOption> kSceneIconList = [
   SceneIconOption('brb', 'Be Right Back / Pause', CupertinoIcons.pause_circle),
   SceneIconOption('trophy', 'Highlight / Win', CupertinoIcons.rosette),
   SceneIconOption('star', 'Special', CupertinoIcons.star),
-  SceneIconOption('alert', 'Notice / Alert', CupertinoIcons.exclamationmark_triangle),
-  SceneIconOption('code', 'Development', CupertinoIcons.chevron_left_slash_chevron_right),
+  SceneIconOption(
+    'alert',
+    'Notice / Alert',
+    CupertinoIcons.exclamationmark_triangle,
+  ),
+  SceneIconOption(
+    'code',
+    'Development',
+    CupertinoIcons.chevron_left_slash_chevron_right,
+  ),
   SceneIconOption('flag', 'Intro / Outro', CupertinoIcons.flag),
   SceneIconOption('person', 'Solo', CupertinoIcons.person),
   SceneIconOption('tv', 'Media / Video', CupertinoIcons.tv),
   SceneIconOption('record', 'Record', CupertinoIcons.circle_fill),
-  SceneIconOption('broadcast', 'Broadcast / Stream', CupertinoIcons.antenna_radiowaves_left_right),
+  SceneIconOption(
+    'broadcast',
+    'Broadcast / Stream',
+    CupertinoIcons.antenna_radiowaves_left_right,
+  ),
   SceneIconOption('play', 'Play / Transition', CupertinoIcons.play_fill),
-  SceneIconOption('bookmark', 'Marker / Bookmark', CupertinoIcons.bookmark_fill),
+  SceneIconOption(
+    'bookmark',
+    'Marker / Bookmark',
+    CupertinoIcons.bookmark_fill,
+  ),
   SceneIconOption('bolt', 'Macro / Hotkey', CupertinoIcons.bolt_fill),
 ];
 
@@ -113,12 +129,12 @@ class SceneCustomization {
   }
 
   Map<String, dynamic> toJson() => {
-        'sceneName': this.sceneName,
-        if (this.colorValue != null) 'colorValue': this.colorValue,
-        if (this.iconName != null) 'iconName': this.iconName,
-        if (this.customAlias != null && this.customAlias!.trim().isNotEmpty)
-          'customAlias': this.customAlias!.trim(),
-      };
+    'sceneName': this.sceneName,
+    if (this.colorValue != null) 'colorValue': this.colorValue,
+    if (this.iconName != null) 'iconName': this.iconName,
+    if (this.customAlias != null && this.customAlias!.trim().isNotEmpty)
+      'customAlias': this.customAlias!.trim(),
+  };
 
   factory SceneCustomization.fromJson(Map<dynamic, dynamic> json) {
     return SceneCustomization(

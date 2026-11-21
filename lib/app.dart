@@ -172,9 +172,7 @@ class App extends StatelessWidget {
             return base.copyWith(color: AppStatusColors.standard.destructive);
           }
           if (states.contains(WidgetState.focused)) {
-            return base.copyWith(
-              color: highlight,
-            );
+            return base.copyWith(color: highlight);
           }
           return base;
         });
@@ -187,9 +185,7 @@ class App extends StatelessWidget {
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
 
-      textSelectionTheme: TextSelectionThemeData(
-        selectionColor: highlight,
-      ),
+      textSelectionTheme: TextSelectionThemeData(selectionColor: highlight),
 
       dividerTheme: DividerThemeData(
         color: dividerColor ?? StylingHelper.light_divider_color,

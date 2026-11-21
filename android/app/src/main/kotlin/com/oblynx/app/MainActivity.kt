@@ -26,6 +26,42 @@ class MainActivity: FlutterActivity() {
   private var chatTts: ChatTts? = null
   private var audioMonitor: AudioMonitorPlayer? = null
 
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    enableHighRefreshRate()
+  }
+
+  private fun enableHighRefreshRate() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+      try {
+        val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+          display
+        } else {
+          @Suppress("DEPRECATION")
+          windowManager.defaultDisplay
+        }
+        display?.let {
+          var maxMode = it.mode
+          var maxRate = 0.0f
+          for (m in it.supportedModes) {
+            if (m.refreshRate > maxRate) {
+              maxRate = m.refreshRate
+              maxMode = m
+            }
+          }
+          if (maxRate > 60.0f) {
+            val params = window.attributes
+            params.preferredDisplayModeId = maxMode.modeId
+            window.attributes = params
+            android.util.Log.i("MainActivity", "Unlocked high display refresh rate: ${maxRate}Hz (modeId: ${maxMode.modeId})")
+          }
+        }
+      } catch (e: Exception) {
+        android.util.Log.w("MainActivity", "Failed to configure display refresh rate: ${e.message}")
+      }
+    }
+  }
+
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
     chatTts = ChatTts(

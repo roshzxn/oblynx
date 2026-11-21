@@ -28,7 +28,9 @@ class SceneCustomizationHelper {
   }
 
   /// Save or update a customization for a specific scene
-  static Future<void> saveCustomization(SceneCustomization customization) async {
+  static Future<void> saveCustomization(
+    SceneCustomization customization,
+  ) async {
     final box = Hive.box<dynamic>(HiveKeys.Settings.name);
     final current = Map<String, dynamic>.from(
       (box.get(SettingsKeys.SceneCustomizations.name) as Map?) ?? {},
@@ -83,26 +85,26 @@ class SceneCustomizationHelper {
   static String getSwitchProtection() {
     final box = Hive.box<dynamic>(HiveKeys.Settings.name);
     return box.get(
-      SettingsKeys.SceneSwitchProtection.name,
-      defaultValue: 'singleTap',
-    ) as String;
+          SettingsKeys.SceneSwitchProtection.name,
+          defaultValue: 'singleTap',
+        )
+        as String;
   }
 
   /// Whether scene thumbnails are enabled
   static bool areThumbnailsEnabled() {
     final box = Hive.box<dynamic>(HiveKeys.Settings.name);
-    return box.get(
-      SettingsKeys.SceneThumbnailsEnabled.name,
-      defaultValue: true,
-    ) as bool;
+    return box.get(SettingsKeys.SceneThumbnailsEnabled.name, defaultValue: true)
+        as bool;
   }
 
   /// Whether landscape multi-view is enabled
   static bool isLandscapeMultiViewEnabled() {
     final box = Hive.box<dynamic>(HiveKeys.Settings.name);
     return box.get(
-      SettingsKeys.SceneLandscapeMultiView.name,
-      defaultValue: true,
-    ) as bool;
+          SettingsKeys.SceneLandscapeMultiView.name,
+          defaultValue: true,
+        )
+        as bool;
   }
 }

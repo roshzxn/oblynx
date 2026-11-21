@@ -10,6 +10,7 @@ class StreamMarkerDialog extends StatefulWidget {
   static Future<void> show(BuildContext context) {
     return showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => const StreamMarkerDialog(),
@@ -72,10 +73,7 @@ class _StreamMarkerDialogState extends State<StreamMarkerDialog> {
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24.0)),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.12),
-          width: 1.0,
-        ),
+        border: Border.all(color: Colors.white.withOpacity(0.12), width: 1.0),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -101,7 +99,11 @@ class _StreamMarkerDialogState extends State<StreamMarkerDialog> {
               children: [
                 Row(
                   children: [
-                    const Icon(CupertinoIcons.bookmark_fill, color: Colors.amber, size: 20),
+                    const Icon(
+                      CupertinoIcons.bookmark_fill,
+                      color: Colors.amber,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Stream & Chapter Marker',
@@ -120,14 +122,19 @@ class _StreamMarkerDialogState extends State<StreamMarkerDialog> {
                   child: Row(
                     children: [
                       Icon(
-                        _showHistory ? CupertinoIcons.pencil : CupertinoIcons.clock,
+                        _showHistory
+                            ? CupertinoIcons.pencil
+                            : CupertinoIcons.clock,
                         size: 16,
                         color: textColors.accentText,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         _showHistory ? 'Tag' : 'History (${_history.length})',
-                        style: TextStyle(fontSize: 12, color: textColors.accentText),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: textColors.accentText,
+                        ),
                       ),
                     ],
                   ),
@@ -176,9 +183,14 @@ class _StreamMarkerDialogState extends State<StreamMarkerDialog> {
                     },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12.0,
+                        vertical: 8.0,
+                      ),
                       decoration: BoxDecoration(
-                        color: isSelected ? color.withOpacity(0.25) : Colors.white10,
+                        color: isSelected
+                            ? color.withOpacity(0.25)
+                            : Colors.white10,
                         borderRadius: BorderRadius.circular(16.0),
                         border: Border.all(
                           color: isSelected ? color : Colors.white12,
@@ -188,13 +200,19 @@ class _StreamMarkerDialogState extends State<StreamMarkerDialog> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(icon, size: 14, color: isSelected ? color : Colors.white70),
+                          Icon(
+                            icon,
+                            size: 14,
+                            color: isSelected ? color : Colors.white70,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             tag,
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
                               color: isSelected ? Colors.white : Colors.white70,
                             ),
                           ),
@@ -210,9 +228,15 @@ class _StreamMarkerDialogState extends State<StreamMarkerDialog> {
               CupertinoTextField(
                 controller: _noteController,
                 placeholder: 'Optional note or chapter title...',
-                placeholderStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                placeholderStyle: const TextStyle(
+                  color: Colors.white38,
+                  fontSize: 13,
+                ),
                 style: const TextStyle(color: Colors.white, fontSize: 13),
-                padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14.0,
+                  vertical: 12.0,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.06),
                   borderRadius: BorderRadius.circular(12.0),
@@ -230,7 +254,11 @@ class _StreamMarkerDialogState extends State<StreamMarkerDialog> {
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(CupertinoIcons.bookmark_fill, size: 16, color: Colors.white),
+                    Icon(
+                      CupertinoIcons.bookmark_fill,
+                      size: 16,
+                      color: Colors.white,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       'Drop Marker Now',
@@ -249,7 +277,10 @@ class _StreamMarkerDialogState extends State<StreamMarkerDialog> {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 24.0),
                   child: Center(
-                    child: Text('No markers recorded yet', style: TextStyle(color: Colors.white38)),
+                    child: Text(
+                      'No markers recorded yet',
+                      style: TextStyle(color: Colors.white38),
+                    ),
                   ),
                 )
               else ...[
@@ -258,30 +289,44 @@ class _StreamMarkerDialogState extends State<StreamMarkerDialog> {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: _history.length,
-                    separatorBuilder: (_, __) => const Divider(color: Colors.white10, height: 1),
+                    separatorBuilder: (_, __) =>
+                        const Divider(color: Colors.white10, height: 1),
                     itemBuilder: (context, index) {
                       final item = _history[index];
                       return ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
                         leading: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.amber.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             item.tag,
-                            style: const TextStyle(fontSize: 10, color: Colors.amber, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: Colors.amber,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         title: Text(
                           item.note.isNotEmpty ? item.note : item.sceneName,
-                          style: const TextStyle(fontSize: 12, color: Colors.white),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.white,
+                          ),
                         ),
                         trailing: Text(
                           item.formattedTime,
-                          style: const TextStyle(fontSize: 11, color: Colors.white54),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.white54,
+                          ),
                         ),
                       );
                     },
@@ -296,29 +341,45 @@ class _StreamMarkerDialogState extends State<StreamMarkerDialog> {
                         color: Colors.white12,
                         borderRadius: BorderRadius.circular(8),
                         onPressed: () {
-                          Clipboard.setData(ClipboardData(text: StreamMarkerHelper.exportFormattedHistory()));
+                          Clipboard.setData(
+                            ClipboardData(
+                              text: StreamMarkerHelper.exportFormattedHistory(),
+                            ),
+                          );
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Markers copied to clipboard!')),
+                            const SnackBar(
+                              content: Text('Markers copied to clipboard!'),
+                            ),
                           );
                         },
-                        child: const Text('Copy All', style: TextStyle(fontSize: 12, color: Colors.white)),
+                        child: const Text(
+                          'Copy All',
+                          style: TextStyle(fontSize: 12, color: Colors.white),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
                     CupertinoButton(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       color: Colors.red.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(8),
                       onPressed: () async {
                         await StreamMarkerHelper.clearHistory();
                         _loadHistory();
                       },
-                      child: const Text('Clear', style: TextStyle(fontSize: 12, color: Colors.redAccent)),
+                      child: const Text(
+                        'Clear',
+                        style: TextStyle(fontSize: 12, color: Colors.redAccent),
+                      ),
                     ),
                   ],
                 ),
               ],
             ],
+            SizedBox(height: MediaQuery.paddingOf(context).bottom + 12.0),
           ],
         ),
       ),

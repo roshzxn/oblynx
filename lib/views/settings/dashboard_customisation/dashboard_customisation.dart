@@ -246,6 +246,25 @@ class DashboardCustomisationView extends StatelessWidget {
                       },
                     ),
                   ),
+                  BlockEntry(
+                    leading: CupertinoIcons.speedometer,
+                    leadingSize: 28.0,
+                    title: 'OBS Stats on Dashboard',
+                    help:
+                        'Embeds the live OBS Stats card directly on the Home dashboard. When disabled, live stats are monitored in the dedicated OBS Stats tab.',
+                    trailing: BaseAdaptiveSwitch(
+                      value: settingsBox.get(
+                        SettingsKeys.ExposeDashboardStats.name,
+                        defaultValue: false,
+                      ),
+                      onChanged: (exposeStats) {
+                        settingsBox.put(
+                          SettingsKeys.ExposeDashboardStats.name,
+                          exposeStats,
+                        );
+                      },
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -302,7 +321,8 @@ class DashboardCustomisationView extends StatelessWidget {
                     trailing: CupertinoButton(
                       padding: EdgeInsets.zero,
                       minimumSize: const Size(0, 32),
-                      onPressed: () => _showProtectionPicker(context, settingsBox),
+                      onPressed: () =>
+                          _showProtectionPicker(context, settingsBox),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -314,9 +334,9 @@ class DashboardCustomisationView extends StatelessWidget {
                               ),
                             ),
                             style: TextStyle(
-                              color: Theme.of(context)
-                                  .extension<AppTextColors>()!
-                                  .textSecondary,
+                              color: Theme.of(
+                                context,
+                              ).extension<AppTextColors>()!.textSecondary,
                               fontSize: 14,
                             ),
                           ),
@@ -324,9 +344,9 @@ class DashboardCustomisationView extends StatelessWidget {
                           Icon(
                             CupertinoIcons.chevron_right,
                             size: 14,
-                            color: Theme.of(context)
-                                .extension<AppTextColors>()!
-                                .textTertiary,
+                            color: Theme.of(
+                              context,
+                            ).extension<AppTextColors>()!.textTertiary,
                           ),
                         ],
                       ),
@@ -354,9 +374,9 @@ class DashboardCustomisationView extends StatelessWidget {
                                 ? 'Auto-fit'
                                 : '${settingsBox.get(SettingsKeys.SceneGridColumns.name)} Columns',
                             style: TextStyle(
-                              color: Theme.of(context)
-                                  .extension<AppTextColors>()!
-                                  .textSecondary,
+                              color: Theme.of(
+                                context,
+                              ).extension<AppTextColors>()!.textSecondary,
                               fontSize: 14,
                             ),
                           ),
@@ -364,12 +384,40 @@ class DashboardCustomisationView extends StatelessWidget {
                           Icon(
                             CupertinoIcons.chevron_right,
                             size: 14,
-                            color: Theme.of(context)
-                                .extension<AppTextColors>()!
-                                .textTertiary,
+                            color: Theme.of(
+                              context,
+                            ).extension<AppTextColors>()!.textTertiary,
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            StaggeredEntrance(
+              scaleFrom: 0.985,
+              index: 3,
+              child: ActionBlock(
+                title: 'Performance & Display',
+                blockEntries: [
+                  BlockEntry(
+                    leading: CupertinoIcons.bolt_horizontal_circle_fill,
+                    leadingSize: 28.0,
+                    title: 'High Refresh Rate (90Hz / 120Hz)',
+                    help:
+                        'Requests the display to run at its highest native refresh rate (90Hz, 120Hz ProMotion, or 144Hz) for ultra-smooth scrolling and animations.',
+                    trailing: BaseAdaptiveSwitch(
+                      value: settingsBox.get(
+                        SettingsKeys.HighRefreshRateEnabled.name,
+                        defaultValue: true,
+                      ),
+                      onChanged: (val) {
+                        settingsBox.put(
+                          SettingsKeys.HighRefreshRateEnabled.name,
+                          val,
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -389,10 +437,12 @@ class DashboardCustomisationView extends StatelessWidget {
   };
 
   void _showProtectionPicker(BuildContext context, Box<dynamic> settingsBox) {
-    final current = settingsBox.get(
-      SettingsKeys.SceneSwitchProtection.name,
-      defaultValue: 'singleTap',
-    ) as String;
+    final current =
+        settingsBox.get(
+              SettingsKeys.SceneSwitchProtection.name,
+              defaultValue: 'singleTap',
+            )
+            as String;
 
     showCupertinoModalPopup<void>(
       context: context,
@@ -403,7 +453,10 @@ class DashboardCustomisationView extends StatelessWidget {
           CupertinoActionSheetAction(
             isDefaultAction: current == 'singleTap',
             onPressed: () {
-              settingsBox.put(SettingsKeys.SceneSwitchProtection.name, 'singleTap');
+              settingsBox.put(
+                SettingsKeys.SceneSwitchProtection.name,
+                'singleTap',
+              );
               Navigator.pop(context);
             },
             child: const Text('Single Tap (Immediate)'),
@@ -411,7 +464,10 @@ class DashboardCustomisationView extends StatelessWidget {
           CupertinoActionSheetAction(
             isDefaultAction: current == 'doubleTap',
             onPressed: () {
-              settingsBox.put(SettingsKeys.SceneSwitchProtection.name, 'doubleTap');
+              settingsBox.put(
+                SettingsKeys.SceneSwitchProtection.name,
+                'doubleTap',
+              );
               Navigator.pop(context);
             },
             child: const Text('Double Tap (Safety Tap)'),
@@ -419,7 +475,10 @@ class DashboardCustomisationView extends StatelessWidget {
           CupertinoActionSheetAction(
             isDefaultAction: current == 'longPress',
             onPressed: () {
-              settingsBox.put(SettingsKeys.SceneSwitchProtection.name, 'longPress');
+              settingsBox.put(
+                SettingsKeys.SceneSwitchProtection.name,
+                'longPress',
+              );
               Navigator.pop(context);
             },
             child: const Text('Long Press (Hold 500ms)'),
@@ -427,7 +486,10 @@ class DashboardCustomisationView extends StatelessWidget {
           CupertinoActionSheetAction(
             isDefaultAction: current == 'confirm',
             onPressed: () {
-              settingsBox.put(SettingsKeys.SceneSwitchProtection.name, 'confirm');
+              settingsBox.put(
+                SettingsKeys.SceneSwitchProtection.name,
+                'confirm',
+              );
               Navigator.pop(context);
             },
             child: const Text('Confirmation Dialog'),
@@ -443,10 +505,9 @@ class DashboardCustomisationView extends StatelessWidget {
   }
 
   void _showColumnsPicker(BuildContext context, Box<dynamic> settingsBox) {
-    final current = settingsBox.get(
-      SettingsKeys.SceneGridColumns.name,
-      defaultValue: 0,
-    ) as int;
+    final current =
+        settingsBox.get(SettingsKeys.SceneGridColumns.name, defaultValue: 0)
+            as int;
 
     showCupertinoModalPopup<void>(
       context: context,

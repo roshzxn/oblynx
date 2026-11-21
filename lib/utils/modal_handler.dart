@@ -130,9 +130,10 @@ class ModalHandler {
       additionalBottomViewInsets: additionalBottomViewInsets,
       blurryBackground: blurryBackground ?? StylingHelper.isApple(context),
       includeCloseButton: includeCloseButton,
-      modalWidget: modalWidgetBuilder(
-        context,
-        ModalScrollController.of(context)!,
+      modalWidget: SafeArea(
+        top: false,
+        bottom: true,
+        child: modalWidgetBuilder(context, ModalScrollController.of(context)!),
       ),
       maxWidth: min(MediaQuery.sizeOf(context).width, maxWidth),
     ),
@@ -253,7 +254,7 @@ class _ModalSheetBodyState extends State<_ModalSheetBody> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(child: body),
-        SizedBox(height: MediaQuery.paddingOf(context).bottom),
+        SizedBox(height: max(MediaQuery.paddingOf(context).bottom, 12.0)),
       ],
     );
   }

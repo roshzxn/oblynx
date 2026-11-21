@@ -110,7 +110,11 @@ class UserCardMessage<T> {
   const UserCardMessage(this.message, {this.tombstoneSnapshot});
 }
 
-typedef _AuthorKey = ({ChatHistoryPlatform platform, String channel, String author});
+typedef _AuthorKey = ({
+  ChatHistoryPlatform platform,
+  String channel,
+  String author,
+});
 
 /// The global FIFO queue plus a per-(platform, channel, author) index of
 /// append-only chronological queues, so `historyFor` is an index lookup
@@ -203,11 +207,12 @@ class ChatHistoryStore {
     required String channelKey,
     required String authorKey,
   }) {
-    final list = this._byAuthor[(
-      platform: platform,
-      channel: channelKey,
-      author: authorKey,
-    )];
+    final list =
+        this._byAuthor[(
+          platform: platform,
+          channel: channelKey,
+          author: authorKey,
+        )];
     return list == null ? const [] : list.toList(growable: false);
   }
 
@@ -218,11 +223,13 @@ class ChatHistoryStore {
     required String channelKey,
     required String authorKey,
   }) =>
-      this._byAuthor[(
+      this
+          ._byAuthor[(
             platform: platform,
             channel: channelKey,
             author: authorKey,
-          )]?.length ??
+          )]
+          ?.length ??
       0;
 
   /// A channel leaving the user's list: retaining its rows would defeat

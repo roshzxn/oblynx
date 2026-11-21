@@ -44,7 +44,10 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
 
             // Header
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20.0,
+                vertical: 8.0,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -74,7 +77,10 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(CupertinoIcons.xmark_circle_fill, color: Colors.white54),
+                    icon: const Icon(
+                      CupertinoIcons.xmark_circle_fill,
+                      color: Colors.white54,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -85,7 +91,10 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
             // Body
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 12.0,
+                ),
                 children: [
                   // Active Alerts Section
                   Observer(
@@ -98,11 +107,17 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                           decoration: BoxDecoration(
                             color: const Color(0xFF1E3A2F).withOpacity(0.35),
                             borderRadius: BorderRadius.circular(16.0),
-                            border: Border.all(color: const Color(0xFF2ECC71).withOpacity(0.30)),
+                            border: Border.all(
+                              color: const Color(0xFF2ECC71).withOpacity(0.30),
+                            ),
                           ),
                           child: const Row(
                             children: [
-                              Icon(CupertinoIcons.checkmark_seal_fill, color: Color(0xFF2ECC71), size: 32),
+                              Icon(
+                                CupertinoIcons.checkmark_seal_fill,
+                                color: Color(0xFF2ECC71),
+                                size: 32,
+                              ),
                               SizedBox(width: 16),
                               Expanded(
                                 child: Column(
@@ -119,7 +134,10 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                                     SizedBox(height: 4),
                                     Text(
                                       'Audio levels, network throughput, and GPU rendering are performing optimally.',
-                                      style: TextStyle(fontSize: 12, color: Colors.white70),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.white70,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -151,13 +169,18 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                                 },
                                 child: const Text(
                                   'Clear All',
-                                  style: TextStyle(fontSize: 12, color: Colors.blueAccent),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.blueAccent,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 8),
-                          ...incidents.map((incident) => _buildIncidentCard(incident, service)),
+                          ...incidents.map(
+                            (incident) => _buildIncidentCard(incident, service),
+                          ),
                         ],
                       );
                     },
@@ -181,7 +204,9 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                           subtitle: 'Alerts when microphone peaks past 0 dB',
                           icon: CupertinoIcons.waveform,
                           color: Colors.amber,
-                          onTest: () => service.testHapticPattern(IncidentType.audioClipping),
+                          onTest: () => service.testHapticPattern(
+                            IncidentType.audioClipping,
+                          ),
                         ),
                         const Divider(color: Colors.white10, height: 1),
                         _buildHapticTestTile(
@@ -189,7 +214,9 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                           subtitle: 'Alerts when dropped frames spike',
                           icon: CupertinoIcons.wifi_exclamationmark,
                           color: Colors.redAccent,
-                          onTest: () => service.testHapticPattern(IncidentType.networkCongestion),
+                          onTest: () => service.testHapticPattern(
+                            IncidentType.networkCongestion,
+                          ),
                         ),
                         const Divider(color: Colors.white10, height: 1),
                         _buildHapticTestTile(
@@ -197,7 +224,9 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                           subtitle: 'Alerts when GPU/CPU skips frames',
                           icon: CupertinoIcons.speedometer,
                           color: Colors.orange,
-                          onTest: () => service.testHapticPattern(IncidentType.encoderLag),
+                          onTest: () => service.testHapticPattern(
+                            IncidentType.encoderLag,
+                          ),
                         ),
                       ],
                     ),
@@ -218,37 +247,48 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                       children: [
                         _buildToggleTile(
                           title: 'Audio Clipping Alerts',
-                          subtitle: 'Alert when microphone audio peaks &ge; 0 dB',
+                          subtitle:
+                              'Alert when microphone audio peaks &ge; 0 dB',
                           value: service.audioClippingEnabled,
-                          onChanged: (v) => setState(() => service.audioClippingEnabled = v),
+                          onChanged: (v) =>
+                              setState(() => service.audioClippingEnabled = v),
                         ),
                         const Divider(color: Colors.white10, height: 1),
                         _buildToggleTile(
                           title: 'Network Congestion Alerts',
-                          subtitle: 'Alert when stream congestion or dropped frames spike',
+                          subtitle:
+                              'Alert when stream congestion or dropped frames spike',
                           value: service.networkCongestionEnabled,
-                          onChanged: (v) => setState(() => service.networkCongestionEnabled = v),
+                          onChanged: (v) => setState(
+                            () => service.networkCongestionEnabled = v,
+                          ),
                         ),
                         const Divider(color: Colors.white10, height: 1),
                         _buildToggleTile(
                           title: 'Encoder & GPU Lag Alerts',
-                          subtitle: 'Alert when render/output thread skips frames',
+                          subtitle:
+                              'Alert when render/output thread skips frames',
                           value: service.encoderLagEnabled,
-                          onChanged: (v) => setState(() => service.encoderLagEnabled = v),
+                          onChanged: (v) =>
+                              setState(() => service.encoderLagEnabled = v),
                         ),
                         const Divider(color: Colors.white10, height: 1),
                         _buildToggleTile(
                           title: 'Low Storage Alerts',
-                          subtitle: 'Alert when free space drops below 2 GB while recording',
+                          subtitle:
+                              'Alert when free space drops below 2 GB while recording',
                           value: service.lowDiskSpaceEnabled,
-                          onChanged: (v) => setState(() => service.lowDiskSpaceEnabled = v),
+                          onChanged: (v) =>
+                              setState(() => service.lowDiskSpaceEnabled = v),
                         ),
                         const Divider(color: Colors.white10, height: 1),
                         _buildToggleTile(
                           title: 'Haptic Vibrations',
-                          subtitle: 'Vibrate phone with distinct patterns for alerts',
+                          subtitle:
+                              'Vibrate phone with distinct patterns for alerts',
                           value: service.hapticsEnabled,
-                          onChanged: (v) => setState(() => service.hapticsEnabled = v),
+                          onChanged: (v) =>
+                              setState(() => service.hapticsEnabled = v),
                         ),
                       ],
                     ),
@@ -275,7 +315,10 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
     );
   }
 
-  Widget _buildIncidentCard(StreamHealthIncident incident, StreamHealthAlerterService service) {
+  Widget _buildIncidentCard(
+    StreamHealthIncident incident,
+    StreamHealthAlerterService service,
+  ) {
     final isCritical = incident.severity == IncidentSeverity.critical;
     final color = isCritical ? Colors.redAccent : Colors.amber;
 
@@ -320,7 +363,11 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                 children: [
                   Text(
                     timeStr,
-                    style: const TextStyle(fontSize: 11, color: Colors.white54, fontFamily: 'monospace'),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Colors.white54,
+                      fontFamily: 'monospace',
+                    ),
                   ),
                   const SizedBox(width: 8),
                   GestureDetector(
@@ -328,7 +375,11 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                       service.dismissIncident(incident.id);
                       HapticFeedback.lightImpact();
                     },
-                    child: const Icon(CupertinoIcons.xmark, size: 14, color: Colors.white54),
+                    child: const Icon(
+                      CupertinoIcons.xmark,
+                      size: 14,
+                      color: Colors.white54,
+                    ),
                   ),
                 ],
               ),
@@ -348,7 +399,11 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
             ),
             child: Row(
               children: [
-                const Icon(CupertinoIcons.lightbulb_fill, color: Colors.amberAccent, size: 13),
+                const Icon(
+                  CupertinoIcons.lightbulb_fill,
+                  color: Colors.amberAccent,
+                  size: 13,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -383,9 +438,19 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.white54)),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 11, color: Colors.white54),
+                  ),
                 ],
               ),
             ],
@@ -397,7 +462,10 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
             onPressed: () {
               onTest();
             },
-            child: const Text('Test', style: TextStyle(fontSize: 12, color: Colors.white)),
+            child: const Text(
+              'Test',
+              style: TextStyle(fontSize: 12, color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -419,9 +487,19 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.white54)),
+                Text(
+                  subtitle,
+                  style: const TextStyle(fontSize: 11, color: Colors.white54),
+                ),
               ],
             ),
           ),

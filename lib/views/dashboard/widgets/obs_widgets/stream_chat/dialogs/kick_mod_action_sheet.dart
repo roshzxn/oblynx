@@ -183,8 +183,8 @@ class _KickModActionSheetState extends State<KickModActionSheet> {
             constraints: BoxConstraints(maxHeight: maxListHeight),
             child: SingleChildScrollView(
               child: this._timeoutStep
-                      ? this._buildTimeoutPresets(context)
-                      : this._buildRootActions(context),
+                  ? this._buildTimeoutPresets(context)
+                  : this._buildRootActions(context),
             ),
           ),
         ],

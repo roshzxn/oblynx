@@ -7,10 +7,7 @@ import '../../../../../utils/scene_customization_helper.dart';
 class SceneCustomizeDialog extends StatefulWidget {
   final String sceneName;
 
-  const SceneCustomizeDialog({
-    super.key,
-    required this.sceneName,
-  });
+  const SceneCustomizeDialog({super.key, required this.sceneName});
 
   @override
   State<SceneCustomizeDialog> createState() => _SceneCustomizeDialogState();
@@ -39,7 +36,9 @@ class _SceneCustomizeDialogState extends State<SceneCustomizeDialog> {
   void _save() {
     final customization = SceneCustomization(
       sceneName: widget.sceneName,
-      customAlias: _aliasController.text.trim().isEmpty ? null : _aliasController.text.trim(),
+      customAlias: _aliasController.text.trim().isEmpty
+          ? null
+          : _aliasController.text.trim(),
       colorValue: _selectedColor,
       iconName: _selectedIcon,
     );
@@ -61,7 +60,10 @@ class _SceneCustomizeDialogState extends State<SceneCustomizeDialog> {
     return Dialog(
       backgroundColor: theme.scaffoldBackgroundColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.0)),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: 20.0,
+        vertical: 24.0,
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480, maxHeight: 620),
         child: Padding(
@@ -96,7 +98,10 @@ class _SceneCustomizeDialogState extends State<SceneCustomizeDialog> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(CupertinoIcons.xmark_circle_fill, size: 22),
+                    icon: const Icon(
+                      CupertinoIcons.xmark_circle_fill,
+                      size: 22,
+                    ),
                     color: textColors.textTertiary,
                     onPressed: () => Navigator.of(context).pop(false),
                   ),
@@ -121,7 +126,10 @@ class _SceneCustomizeDialogState extends State<SceneCustomizeDialog> {
                       CupertinoTextField(
                         controller: _aliasController,
                         placeholder: widget.sceneName,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                         style: theme.textTheme.bodyMedium,
                         decoration: BoxDecoration(
                           color: theme.cardColor,
@@ -169,9 +177,12 @@ class _SceneCustomizeDialogState extends State<SceneCustomizeDialog> {
                             ),
                           ),
                           ...kSceneColorPalette.map((colorOption) {
-                            final isSelected = _selectedColor == colorOption.colorValue;
+                            final isSelected =
+                                _selectedColor == colorOption.colorValue;
                             return GestureDetector(
-                              onTap: () => setState(() => _selectedColor = colorOption.colorValue),
+                              onTap: () => setState(
+                                () => _selectedColor = colorOption.colorValue,
+                              ),
                               child: Container(
                                 width: 36,
                                 height: 36,
@@ -179,16 +190,20 @@ class _SceneCustomizeDialogState extends State<SceneCustomizeDialog> {
                                   shape: BoxShape.circle,
                                   color: colorOption.color,
                                   border: Border.all(
-                                    color: isSelected ? Colors.white : Colors.transparent,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.transparent,
                                     width: 2.5,
                                   ),
                                   boxShadow: isSelected
                                       ? [
                                           BoxShadow(
-                                            color: colorOption.color.withValues(alpha: 0.6),
+                                            color: colorOption.color.withValues(
+                                              alpha: 0.6,
+                                            ),
                                             blurRadius: 8,
                                             spreadRadius: 1,
-                                          )
+                                          ),
                                         ]
                                       : null,
                                 ),
@@ -244,19 +259,25 @@ class _SceneCustomizeDialogState extends State<SceneCustomizeDialog> {
                           ...kSceneIconList.map((iconOption) {
                             final isSelected = _selectedIcon == iconOption.key;
                             return GestureDetector(
-                              onTap: () => setState(() => _selectedIcon = iconOption.key),
+                              onTap: () => setState(
+                                () => _selectedIcon = iconOption.key,
+                              ),
                               child: Container(
                                 width: 44,
                                 height: 44,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(10),
                                   color: isSelected
-                                      ? theme.primaryColor.withValues(alpha: 0.2)
+                                      ? theme.primaryColor.withValues(
+                                          alpha: 0.2,
+                                        )
                                       : theme.cardColor,
                                   border: Border.all(
                                     color: isSelected
                                         ? theme.primaryColor
-                                        : theme.dividerColor.withValues(alpha: 0.4),
+                                        : theme.dividerColor.withValues(
+                                            alpha: 0.4,
+                                          ),
                                     width: isSelected ? 2.0 : 1.0,
                                   ),
                                 ),

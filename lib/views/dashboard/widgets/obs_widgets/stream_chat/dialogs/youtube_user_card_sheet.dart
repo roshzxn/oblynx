@@ -79,8 +79,9 @@ class _YouTubeUserCardSheetState extends State<YouTubeUserCardSheet> {
   List<UserCardMessage<YouTubeChatMessage>> get _bufferedMessages =>
       this._store.messagesForChatter(this.widget.channelId);
 
-  YouTubeChatMessage? get _newestBuffered =>
-      this._bufferedMessages.isEmpty ? null : this._bufferedMessages.first.message;
+  YouTubeChatMessage? get _newestBuffered => this._bufferedMessages.isEmpty
+      ? null
+      : this._bufferedMessages.first.message;
 
   @override
   void initState() {

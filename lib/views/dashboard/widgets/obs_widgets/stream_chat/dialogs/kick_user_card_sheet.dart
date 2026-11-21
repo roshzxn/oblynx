@@ -75,8 +75,9 @@ class _KickUserCardSheetState extends State<KickUserCardSheet> {
   List<UserCardMessage<KickChatMessage>> get _bufferedMessages =>
       this._store.messagesForChatter(this.widget.userId);
 
-  KickChatMessage? get _newestBuffered =>
-      this._bufferedMessages.isEmpty ? null : this._bufferedMessages.first.message;
+  KickChatMessage? get _newestBuffered => this._bufferedMessages.isEmpty
+      ? null
+      : this._bufferedMessages.first.message;
 
   @override
   void initState() {

@@ -47,8 +47,12 @@ class StreamMarkerEntry {
 
   factory StreamMarkerEntry.fromMap(Map<String, dynamic> map) {
     return StreamMarkerEntry(
-      id: map['id'] as String? ?? DateTime.now().millisecondsSinceEpoch.toString(),
-      timestamp: DateTime.tryParse(map['timestamp'] as String? ?? '') ?? DateTime.now(),
+      id:
+          map['id'] as String? ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
+      timestamp:
+          DateTime.tryParse(map['timestamp'] as String? ?? '') ??
+          DateTime.now(),
       tag: map['tag'] as String? ?? 'Highlight',
       note: map['note'] as String? ?? '',
       sceneName: map['sceneName'] as String? ?? '',
@@ -99,8 +103,14 @@ class StreamMarkerHelper {
     );
 
     final box = Hive.box(HiveKeys.Settings.name);
-    final rawList = box.get(SettingsKeys.StreamMarkersHistory.name, defaultValue: <dynamic>[]) as List;
-    final updatedList = List<dynamic>.from(rawList)..add(jsonEncode(entry.toMap()));
+    final rawList =
+        box.get(
+              SettingsKeys.StreamMarkersHistory.name,
+              defaultValue: <dynamic>[],
+            )
+            as List;
+    final updatedList = List<dynamic>.from(rawList)
+      ..add(jsonEncode(entry.toMap()));
 
     // Cap history at 100 markers
     if (updatedList.length > 100) {
@@ -114,15 +124,24 @@ class StreamMarkerHelper {
 
   static List<StreamMarkerEntry> getHistory() {
     final box = Hive.box(HiveKeys.Settings.name);
-    final rawList = box.get(SettingsKeys.StreamMarkersHistory.name, defaultValue: <dynamic>[]) as List;
+    final rawList =
+        box.get(
+              SettingsKeys.StreamMarkersHistory.name,
+              defaultValue: <dynamic>[],
+            )
+            as List;
     final List<StreamMarkerEntry> entries = [];
 
     for (final item in rawList) {
       try {
         if (item is String) {
-          entries.add(StreamMarkerEntry.fromMap(jsonDecode(item) as Map<String, dynamic>));
+          entries.add(
+            StreamMarkerEntry.fromMap(jsonDecode(item) as Map<String, dynamic>),
+          );
         } else if (item is Map) {
-          entries.add(StreamMarkerEntry.fromMap(Map<String, dynamic>.from(item)));
+          entries.add(
+            StreamMarkerEntry.fromMap(Map<String, dynamic>.from(item)),
+          );
         }
       } catch (_) {}
     }

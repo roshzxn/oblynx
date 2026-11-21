@@ -570,12 +570,19 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                 ),
                 child: Row(
                   children: [
-                    Icon(CupertinoIcons.info_circle_fill, size: 16, color: statusColors.warning),
+                    Icon(
+                      CupertinoIcons.info_circle_fill,
+                      size: 16,
+                      color: statusColors.warning,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         'Targeting localhost (127.0.0.1). On mobile, enter your PC\'s Wi-Fi IP address (e.g. 192.168.1.98) below or connect to OBS first.',
-                        style: TextStyle(color: textColors.textPrimary, fontSize: 11),
+                        style: TextStyle(
+                          color: textColors.textPrimary,
+                          fontSize: 11,
+                        ),
                       ),
                     ),
                   ],
@@ -629,6 +636,7 @@ class _AudioMonitorSheetState extends State<AudioMonitorSheet> {
                 ),
               ],
             ),
+            SizedBox(height: MediaQuery.paddingOf(context).bottom + 24.0),
           ],
         ],
       ),

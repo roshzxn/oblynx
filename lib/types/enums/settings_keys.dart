@@ -382,6 +382,15 @@ enum SettingsKeys {
   /// [String]: Optional custom host audio relay URL (default: null, auto-derives from OBS host:4456)
   AudioMonitorCustomUrl,
 
+  /// [bool]: Whether to show the OBS Stats element on the Home Dashboard (default: false, moved to dedicated OBS Stats tab)
+  ExposeDashboardStats,
+
+  /// [bool]: Whether high refresh rate (90Hz / 120Hz / 144Hz) is requested on high-refresh displays
+  HighRefreshRateEnabled,
+
+  /// [int]: Number of seconds for the live rolling stats chart window (30, 60, 120)
+  StatsChartTimeWindow,
+
   /// ******************************************************************************
   /// "Don't show dialog again" - settings set by user by checkbox in dialog
   /// IMPORTANT: Name should always start with 'DontShow'/'dont-show'
@@ -750,5 +759,8 @@ enum SettingsKeys {
     SettingsKeys.StreamAlertHaptics: 'stream-alert-haptics',
     SettingsKeys.AudioMonitorVolume: 'audio-monitor-volume',
     SettingsKeys.AudioMonitorCustomUrl: 'audio-monitor-custom-url',
+    SettingsKeys.ExposeDashboardStats: 'expose-dashboard-stats',
+    SettingsKeys.HighRefreshRateEnabled: 'high-refresh-rate-enabled',
+    SettingsKeys.StatsChartTimeWindow: 'stats-chart-time-window',
   }[this]!;
 }

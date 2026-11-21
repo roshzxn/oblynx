@@ -175,10 +175,7 @@ class _TabBaseState extends State<TabBase> {
                             color: accentText.withOpacity(0.32),
                             width: 1.0,
                           )
-                        : Border.all(
-                            color: Colors.transparent,
-                            width: 1.0,
-                          ),
+                        : Border.all(color: Colors.transparent, width: 1.0),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -194,8 +191,9 @@ class _TabBaseState extends State<TabBase> {
                         tab.name,
                         style: TextStyle(
                           fontSize: 10.0,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected ? accentText : tertiaryText,
                         ),
                       ),
@@ -218,9 +216,7 @@ class _TabBaseState extends State<TabBase> {
       bottom: MediaQuery.paddingOf(context).bottom + 12,
       left: 0,
       right: 0,
-      child: Center(
-        child: _buildNavBarCapsule(context, tabsStore),
-      ),
+      child: Center(child: _buildNavBarCapsule(context, tabsStore)),
     );
   }
 
@@ -244,8 +240,10 @@ class _TabBaseState extends State<TabBase> {
               },
               child: Container(
                 margin: const EdgeInsets.only(bottom: 6),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.40),
                   borderRadius: BorderRadius.circular(12),
@@ -388,7 +386,6 @@ class _TabBaseState extends State<TabBase> {
       bottomNavigationBar: null,
     );
   }
-
 }
 
 /// "On Air" tab switch transition: medium fade + 12px rise + subtle scale

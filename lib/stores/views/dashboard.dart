@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
-import 'dart:typed_data';
 import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
@@ -1421,10 +1420,13 @@ abstract class _DashboardStore with Store {
       /// is not greater than [kMinimumTotalTimeForStatisticInS], it's not worth
       /// the statistic entry and will probably cause problems anyway. We will
       /// delete it therefore
-      if (this.streamData!.isInBox &&
-          (this.streamData!.totalTime == null ||
-              this.streamData!.totalTime! < kMinimumTotalTimeForStatisticInS)) {
-        await this.streamData!.delete();
+      if (this.streamData!.isInBox) {
+        if (this.streamData!.totalTime == null ||
+            this.streamData!.totalTime! < kMinimumTotalTimeForStatisticInS) {
+          await this.streamData!.delete();
+        } else {
+          await this.streamData!.save();
+        }
       }
       this.streamData = null;
       this.latestStreamStats = null;
@@ -1440,10 +1442,13 @@ abstract class _DashboardStore with Store {
       /// is not greater than [kMinimumTotalTimeForStatisticInS], it's not worth
       /// the statistic entry and will probably cause problems anyway. We will
       /// delete it therefore
-      if (this.recordData!.isInBox &&
-          (this.recordData!.totalTime == null ||
-              this.recordData!.totalTime! < kMinimumTotalTimeForStatisticInS)) {
-        await this.recordData!.delete();
+      if (this.recordData!.isInBox) {
+        if (this.recordData!.totalTime == null ||
+            this.recordData!.totalTime! < kMinimumTotalTimeForStatisticInS) {
+          await this.recordData!.delete();
+        } else {
+          await this.recordData!.save();
+        }
       }
       this.recordData = null;
       this.latestRecordStats = null;
@@ -2188,7 +2193,9 @@ abstract class _DashboardStore with Store {
                   inputLevelsMul: inputLevel.inputLevelsMul,
                 );
               }
-            } catch (e) {}
+            } catch (e) {
+              // Ignored
+            }
 
             return input;
           }),
@@ -3108,7 +3115,10 @@ abstract class _DashboardStore with Store {
           _streamBytes = statsBatchResponse.streamStatus.outputBytes;
 
           this.streamData!.addStreamStats(this.latestStreamStats!);
-          await this.streamData!.save();
+          // Throttle disk writes to every 10s to eliminate flash storage I/O lag
+          if (this.latestStreamStats!.totalTime % 10 == 0) {
+            await this.streamData!.save();
+          }
         } else {
           /// While we are not streaming, we set the render data to the current
           /// value as exposed by the general OBS stats wo when we start to
@@ -3163,7 +3173,10 @@ abstract class _DashboardStore with Store {
           _recordBytes = statsBatchResponse.recordStatus.outputBytes;
 
           this.recordData!.addRecordStats(this.latestRecordStats!);
-          await this.recordData!.save();
+          // Throttle disk writes to every 10s to eliminate flash storage I/O lag
+          if (this.latestRecordStats!.totalTime % 10 == 0) {
+            await this.recordData!.save();
+          }
         } else {
           /// While we are not recording, we set the render data to the current
           /// value as exposed by the general OBS stats wo when we start to

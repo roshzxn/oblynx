@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:obs_blade/shared/design/design.dart';
 import 'package:obs_blade/shared/general/base/card.dart';
 import 'package:obs_blade/shared/general/base/constrained_box.dart';
@@ -10,12 +13,28 @@ import 'package:obs_blade/shared/general/transculent_cupertino_navbar_wrapper.da
 import 'package:obs_blade/stores/shared/network.dart';
 import 'package:obs_blade/stores/shared/tabs.dart';
 import 'package:obs_blade/stores/views/dashboard.dart';
-import 'package:obs_blade/types/enums/request_batch_type.dart';
+import 'package:obs_blade/types/enums/hive_keys.dart';
 import 'package:obs_blade/types/enums/request_type.dart';
+import 'package:obs_blade/types/enums/settings_keys.dart';
 import 'package:obs_blade/types/extensions/int.dart';
-import 'package:obs_blade/utils/network_helper.dart';
 import 'package:obs_blade/utils/routing_helper.dart';
 import '../dashboard/widgets/stream_markers/stream_marker_dialog.dart';
+
+class _LiveTelemetryPoint {
+  final DateTime timestamp;
+  final double fps;
+  final double kbits;
+  final double cpu;
+  final double frameTimeMs;
+
+  _LiveTelemetryPoint({
+    required this.timestamp,
+    required this.fps,
+    required this.kbits,
+    required this.cpu,
+    required this.frameTimeMs,
+  });
+}
 
 class ObsStatsView extends StatelessWidget {
   const ObsStatsView({super.key});
@@ -39,54 +58,85 @@ class _ObsStatsBody extends StatefulWidget {
 }
 
 class _ObsStatsBodyState extends State<_ObsStatsBody> {
-  Timer? _statsTimer;
+  Timer? _historyTimer;
+  final List<_LiveTelemetryPoint> _history = [];
+  int _selectedWindowSeconds = 60; // 30, 60, or 120
+  String _selectedMetric = 'FPS & Bitrate';
+  bool _showVisualCharts = true;
 
   @override
   void initState() {
     super.initState();
+    _loadSettings();
     _startPolling();
   }
 
-  void _startPolling() {
-    if (!GetIt.instance.isRegistered<NetworkStore>()) return;
-    final networkStore = GetIt.instance<NetworkStore>();
-    if (networkStore.activeSession != null) {
-      if (GetIt.instance.isRegistered<DashboardStore>()) {
-        GetIt.instance<DashboardStore>().resumeStatsPolling();
-      }
-      _fetchStatsNow();
-    }
-
-    _statsTimer?.cancel();
-    _statsTimer = Timer.periodic(const Duration(milliseconds: 1000), (_) {
-      if (mounted) {
-        if (!GetIt.instance.isRegistered<NetworkStore>()) return;
-        final session = GetIt.instance<NetworkStore>().activeSession;
-        if (session != null) {
-          _fetchStatsNow();
+  void _loadSettings() {
+    try {
+      if (Hive.isBoxOpen(HiveKeys.Settings.name)) {
+        final box = Hive.box(HiveKeys.Settings.name);
+        final val = box.get(SettingsKeys.StatsChartTimeWindow.name);
+        if (val is int && (val == 30 || val == 60 || val == 120)) {
+          _selectedWindowSeconds = val;
         }
+      }
+    } catch (_) {}
+  }
+
+  void _setWindow(int seconds) {
+    setState(() => _selectedWindowSeconds = seconds);
+    try {
+      if (Hive.isBoxOpen(HiveKeys.Settings.name)) {
+        Hive.box(
+          HiveKeys.Settings.name,
+        ).put(SettingsKeys.StatsChartTimeWindow.name, seconds);
+      }
+    } catch (_) {}
+  }
+
+  void _startPolling() {
+    if (GetIt.instance.isRegistered<DashboardStore>()) {
+      GetIt.instance<DashboardStore>().resumeStatsPolling();
+    }
+    _historyTimer?.cancel();
+    _historyTimer = Timer.periodic(const Duration(milliseconds: 1000), (_) {
+      if (mounted) {
+        _recordTelemetry();
       }
     });
   }
 
-  void _fetchStatsNow() {
-    if (!GetIt.instance.isRegistered<NetworkStore>()) return;
-    final session = GetIt.instance<NetworkStore>().activeSession;
-    if (session == null) return;
-    NetworkHelper.sendBatchRequest(
-      session.socket,
-      RequestBatchType.Stats,
-      [
-        RequestBatchObject(RequestType.GetStreamStatus),
-        RequestBatchObject(RequestType.GetRecordStatus),
-        RequestBatchObject(RequestType.GetStats),
-      ],
-    );
+  void _recordTelemetry() {
+    if (!GetIt.instance.isRegistered<DashboardStore>()) return;
+    final dashboardStore = GetIt.instance<DashboardStore>();
+    final stats = dashboardStore.latestOBSStats;
+    if (stats == null) return;
+
+    final fps = (stats.activeFps as num).toDouble();
+    final cpu = (stats.cpuUsage as num).toDouble();
+    final frameTime = (stats.averageFrameRenderTime as num).toDouble();
+    final kbits = (dashboardStore.latestStreamStats?.kbitsPerSec ?? 0)
+        .toDouble();
+
+    setState(() {
+      _history.add(
+        _LiveTelemetryPoint(
+          timestamp: DateTime.now(),
+          fps: fps,
+          kbits: kbits,
+          cpu: cpu,
+          frameTimeMs: frameTime,
+        ),
+      );
+      if (_history.length > 120) {
+        _history.removeAt(0);
+      }
+    });
   }
 
   @override
   void dispose() {
-    _statsTimer?.cancel();
+    _historyTimer?.cancel();
     super.dispose();
   }
 
@@ -130,8 +180,20 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildConnectionHeader(context, networkStore, dashboardStore),
+                    _buildConnectionHeader(
+                      context,
+                      networkStore,
+                      dashboardStore,
+                    ),
                     const SizedBox(height: AppSpacing.md),
+                    _buildCustomizationBar(context),
+                    const SizedBox(height: AppSpacing.md),
+                    if (_showVisualCharts) ...[
+                      _buildRadialGaugesCard(context, stats, dashboardStore),
+                      const SizedBox(height: AppSpacing.md),
+                      _buildLiveChartCard(context, stats, dashboardStore),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
                     _buildStreamHealthCard(context, stats, dashboardStore),
                     const SizedBox(height: AppSpacing.md),
                     _buildSystemPerformanceCard(context, stats, dashboardStore),
@@ -153,6 +215,442 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
     );
   }
 
+  Widget _buildCustomizationBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final textColors = theme.extension<AppTextColors>()!;
+    final accent = theme.colorScheme.secondary;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: theme.cardColor.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(16.0),
+        border: Border.all(
+          color: theme.dividerColor.withValues(alpha: 0.15),
+          width: 1.0,
+        ),
+      ),
+      child: Row(
+        children: [
+          // Visual toggle
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _showVisualCharts = !_showVisualCharts),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: _showVisualCharts
+                    ? accent.withValues(alpha: 0.18)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: _showVisualCharts
+                      ? accent.withValues(alpha: 0.35)
+                      : Colors.transparent,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _showVisualCharts
+                        ? CupertinoIcons.chart_bar_alt_fill
+                        : CupertinoIcons.square_list,
+                    size: 14,
+                    color: _showVisualCharts
+                        ? accent
+                        : textColors.textSecondary,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _showVisualCharts ? 'Visual' : 'Compact',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: _showVisualCharts
+                          ? accent
+                          : textColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          // Metric selector
+          PopupMenuButton<String>(
+            tooltip: 'Select metric to graph',
+            initialValue: _selectedMetric,
+            onSelected: (m) => setState(() => _selectedMetric = m),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _selectedMetric,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: textColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    CupertinoIcons.chevron_down,
+                    size: 12,
+                    color: textColors.textTertiary,
+                  ),
+                ],
+              ),
+            ),
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'FPS & Bitrate',
+                child: Text('FPS & Bitrate (Live)'),
+              ),
+              const PopupMenuItem(
+                value: 'CPU & Frame Time',
+                child: Text('CPU % & Render Time'),
+              ),
+            ],
+          ),
+          const Spacer(),
+          // Time window pills
+          for (final sec in [30, 60, 120]) ...[
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _setWindow(sec),
+              child: Container(
+                margin: const EdgeInsets.only(left: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _selectedWindowSeconds == sec
+                      ? accent.withValues(alpha: 0.2)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: _selectedWindowSeconds == sec
+                        ? accent.withValues(alpha: 0.4)
+                        : Colors.transparent,
+                  ),
+                ),
+                child: Text(
+                  '${sec}s',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: _selectedWindowSeconds == sec
+                        ? FontWeight.bold
+                        : FontWeight.w500,
+                    color: _selectedWindowSeconds == sec
+                        ? accent
+                        : textColors.textTertiary,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRadialGaugesCard(
+    BuildContext context,
+    dynamic stats,
+    DashboardStore dashboardStore,
+  ) {
+    final cpu = (stats.cpuUsage as num).toDouble();
+    final memMb = (stats.memoryUsage as num).toDouble();
+    final freeDiskGb = ((stats.availableDiskSpace as num).toDouble()) / 1024.0;
+
+    Color cpuColor = Colors.greenAccent;
+    if (cpu >= 75.0) {
+      cpuColor = Colors.redAccent;
+    } else if (cpu >= 50.0) {
+      cpuColor = Colors.amberAccent;
+    }
+
+    return BaseCard(
+      title: 'Resource Monitors',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _buildGaugeItem(
+              context,
+              label: 'CPU',
+              valueText: '${cpu.toStringAsFixed(1)}%',
+              fraction: (cpu / 100.0).clamp(0.0, 1.0),
+              color: cpuColor,
+            ),
+            _buildGaugeItem(
+              context,
+              label: 'Memory',
+              valueText: '${(memMb / 1024.0).toStringAsFixed(1)} GB',
+              fraction: (memMb / 4096.0).clamp(0.0, 1.0),
+              color: Colors.lightBlueAccent,
+            ),
+            _buildGaugeItem(
+              context,
+              label: 'Disk Free',
+              valueText: '${freeDiskGb.toStringAsFixed(0)} GB',
+              fraction: (freeDiskGb / 200.0).clamp(0.0, 1.0),
+              color: Colors.tealAccent,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGaugeItem(
+    BuildContext context, {
+    required String label,
+    required String valueText,
+    required double fraction,
+    required Color color,
+  }) {
+    final textColors = Theme.of(context).extension<AppTextColors>()!;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: 72,
+          height: 72,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              CircularProgressIndicator(
+                value: 1.0,
+                strokeWidth: 6.0,
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
+              CircularProgressIndicator(
+                value: fraction,
+                strokeWidth: 6.0,
+                color: color,
+                strokeCap: StrokeCap.round,
+              ),
+              Center(
+                child: Text(
+                  valueText,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: textColors.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLiveChartCard(
+    BuildContext context,
+    dynamic stats,
+    DashboardStore dashboardStore,
+  ) {
+    final theme = Theme.of(context);
+    final textColors = theme.extension<AppTextColors>()!;
+    final points = _history.length > _selectedWindowSeconds
+        ? _history.sublist(_history.length - _selectedWindowSeconds)
+        : _history;
+
+    final isFps = _selectedMetric == 'FPS & Bitrate';
+    final primaryColor = isFps ? Colors.greenAccent : Colors.orangeAccent;
+    final secondaryColor = isFps ? Colors.cyanAccent : Colors.purpleAccent;
+
+    final List<FlSpot> primarySpots = [];
+
+    for (int i = 0; i < points.length; i++) {
+      final p = points[i];
+      if (isFps) {
+        primarySpots.add(FlSpot(i.toDouble(), p.fps));
+      } else {
+        primarySpots.add(FlSpot(i.toDouble(), p.cpu));
+      }
+    }
+
+    final currentFps = (stats.activeFps as num).toDouble();
+    final currentKbits = dashboardStore.latestStreamStats?.kbitsPerSec ?? 0;
+    final currentCpu = (stats.cpuUsage as num).toDouble();
+    final currentFrameTime = (stats.averageFrameRenderTime as num).toDouble();
+
+    return BaseCard(
+      title: isFps ? 'Real-Time Frame Rate (FPS)' : 'Real-Time CPU Usage (%)',
+      child: Padding(
+        padding: const EdgeInsets.only(
+          top: AppSpacing.sm,
+          bottom: AppSpacing.xs,
+        ),
+        child: Column(
+          children: [
+            // Live stats pill row
+            Row(
+              children: [
+                _buildMetricLegendPill(
+                  label: isFps ? 'FPS' : 'CPU',
+                  value: isFps
+                      ? '${currentFps.toStringAsFixed(0)} FPS'
+                      : '${currentCpu.toStringAsFixed(1)}%',
+                  color: primaryColor,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                _buildMetricLegendPill(
+                  label: isFps ? 'Bitrate' : 'Render Lag',
+                  value: isFps
+                      ? '$currentKbits kb/s'
+                      : '${currentFrameTime.toStringAsFixed(1)} ms',
+                  color: secondaryColor,
+                ),
+                const Spacer(),
+                Text(
+                  '${points.length}s history',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: textColors.textTertiary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              height: 140,
+              child: primarySpots.isEmpty
+                  ? Center(
+                      child: Text(
+                        'Accumulating live telemetry points...',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: textColors.textTertiary,
+                        ),
+                      ),
+                    )
+                  : LineChart(
+                      LineChartData(
+                        minY: 0,
+                        maxY: isFps ? 70 : 100,
+                        minX: 0,
+                        maxX: math.max(
+                          _selectedWindowSeconds.toDouble(),
+                          primarySpots.length.toDouble(),
+                        ),
+                        gridData: FlGridData(
+                          show: true,
+                          drawVerticalLine: false,
+                          horizontalInterval: isFps ? 15 : 25,
+                          getDrawingHorizontalLine: (val) => FlLine(
+                            color: Colors.white.withValues(alpha: 0.06),
+                            strokeWidth: 1,
+                            dashArray: isFps && val == 60 ? [4, 4] : null,
+                          ),
+                        ),
+                        titlesData: FlTitlesData(
+                          topTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
+                          rightTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
+                          bottomTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
+                          leftTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 28,
+                              interval: isFps ? 20 : 25,
+                              getTitlesWidget: (val, meta) => Text(
+                                '${val.toInt()}',
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  color: textColors.textTertiary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        borderData: FlBorderData(show: false),
+                        lineBarsData: [
+                          LineChartBarData(
+                            spots: primarySpots,
+                            isCurved: true,
+                            curveSmoothness: 0.2,
+                            color: primaryColor,
+                            barWidth: 2.2,
+                            isStrokeCapRound: true,
+                            dotData: const FlDotData(show: false),
+                            belowBarData: BarAreaData(
+                              show: true,
+                              color: primaryColor.withValues(alpha: 0.12),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMetricLegendPill({
+    required String label,
+    required String value,
+    required Color color,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          '$label: ',
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: color,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildNotConnectedView(BuildContext context) {
     final textColors = Theme.of(context).extension<AppTextColors>()!;
 
@@ -170,9 +668,9 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
             const SizedBox(height: AppSpacing.md),
             Text(
               'No OBS Session Connected',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -214,10 +712,10 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
           CupertinoButton(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             onPressed: () {
-              _fetchStatsNow();
               if (GetIt.instance.isRegistered<DashboardStore>()) {
                 GetIt.instance<DashboardStore>().resumeStatsPolling();
               }
+              _recordTelemetry();
             },
             child: const Text('Refresh Now'),
           ),
@@ -303,10 +801,12 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
     final renderLagFrames = (stats.renderSkippedFrames as num).toInt();
     final isLive = dashboardStore.isLive;
 
-    final double dropRate =
-        totalFrames > 0 ? (skippedFrames / totalFrames) * 100.0 : 0.0;
-    final double renderLagRate =
-        totalFrames > 0 ? (renderLagFrames / totalFrames) * 100.0 : 0.0;
+    final double dropRate = totalFrames > 0
+        ? (skippedFrames / totalFrames) * 100.0
+        : 0.0;
+    final double renderLagRate = totalFrames > 0
+        ? (renderLagFrames / totalFrames) * 100.0
+        : 0.0;
 
     String healthGrade;
     Color healthColor;
@@ -364,9 +864,9 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
                           fontSize: 10.0,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
-                          color: Theme.of(context)
-                              .extension<AppTextColors>()!
-                              .textTertiary,
+                          color: Theme.of(
+                            context,
+                          ).extension<AppTextColors>()!.textTertiary,
                         ),
                       ),
                       const SizedBox(width: 8.0),
@@ -432,10 +932,17 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
           // CPU Row
           Row(
             children: [
-              const Icon(CupertinoIcons.bolt_fill, size: 16.0, color: Colors.blueAccent),
+              const Icon(
+                CupertinoIcons.bolt_fill,
+                size: 16.0,
+                color: Colors.blueAccent,
+              ),
               const SizedBox(width: AppSpacing.sm),
               const Expanded(
-                child: Text('CPU Usage', style: TextStyle(fontWeight: FontWeight.w500)),
+                child: Text(
+                  'CPU Usage',
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                ),
               ),
               Text(
                 '${cpu.toStringAsFixed(1)}%',
@@ -563,19 +1070,22 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
   ) {
     final renderSkipped = (stats.renderSkippedFrames as int);
     final renderTotal = (stats.renderTotalFrames as int);
-    final renderLagPct =
-        renderTotal > 0 ? (renderSkipped / renderTotal) * 100.0 : 0.0;
+    final renderLagPct = renderTotal > 0
+        ? (renderSkipped / renderTotal) * 100.0
+        : 0.0;
 
     final outputSkipped = (stats.outputSkippedFrames as int);
     final outputTotal = (stats.outputTotalFrames as int);
-    final outputLagPct =
-        outputTotal > 0 ? (outputSkipped / outputTotal) * 100.0 : 0.0;
+    final outputLagPct = outputTotal > 0
+        ? (outputSkipped / outputTotal) * 100.0
+        : 0.0;
 
     final streamStats = dashboardStore.latestStreamStats;
     final networkDropped = streamStats?.numDroppedFrames ?? 0;
     final networkTotal = streamStats?.numTotalFrames ?? 0;
-    final networkLagPct =
-        networkTotal > 0 ? (networkDropped / networkTotal) * 100.0 : 0.0;
+    final networkLagPct = networkTotal > 0
+        ? (networkDropped / networkTotal) * 100.0
+        : 0.0;
 
     return BaseCard(
       title: 'Dropped Frames & Lag Diagnostics',
@@ -639,10 +1149,16 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
           children: [
             Text(
               label,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.0),
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13.0,
+              ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8.0,
+                vertical: 2.0,
+              ),
               decoration: BoxDecoration(
                 color: badgeColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12.0),
@@ -668,15 +1184,20 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
     );
   }
 
-  Widget _buildOutputsCard(BuildContext context, DashboardStore dashboardStore) {
+  Widget _buildOutputsCard(
+    BuildContext context,
+    DashboardStore dashboardStore,
+  ) {
     final streamStats = dashboardStore.latestStreamStats;
     final isLive = dashboardStore.isLive;
     final isRecording = dashboardStore.isRecording;
     final isRecordPaused = dashboardStore.isRecordingPaused;
-    final streamDuration = ((dashboardStore.latestStreamTimeDurationMS ?? 0) ~/ 1000)
-        .secondsToFormattedDurationString();
-    final recordDuration = ((dashboardStore.latestRecordTimeDurationMS ?? 0) ~/ 1000)
-        .secondsToFormattedDurationString();
+    final streamDuration =
+        ((dashboardStore.latestStreamTimeDurationMS ?? 0) ~/ 1000)
+            .secondsToFormattedDurationString();
+    final recordDuration =
+        ((dashboardStore.latestRecordTimeDurationMS ?? 0) ~/ 1000)
+            .secondsToFormattedDurationString();
 
     return BaseCard(
       title: 'Outputs Status',
@@ -691,7 +1212,9 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
                   : Colors.white.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(8.0),
               border: Border.all(
-                color: isLive ? Colors.redAccent.withValues(alpha: 0.4) : Colors.white10,
+                color: isLive
+                    ? Colors.redAccent.withValues(alpha: 0.4)
+                    : Colors.white10,
               ),
             ),
             child: Row(
@@ -783,8 +1306,8 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
                       Text(
                         isRecording
                             ? (isRecordPaused
-                                ? 'RECORDING (PAUSED)'
-                                : 'RECORDING')
+                                  ? 'RECORDING (PAUSED)'
+                                  : 'RECORDING')
                             : 'Recording Inactive',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -864,7 +1387,10 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
     );
   }
 
-  Widget _buildProductionInfoCard(BuildContext context, DashboardStore dashboardStore) {
+  Widget _buildProductionInfoCard(
+    BuildContext context,
+    DashboardStore dashboardStore,
+  ) {
     final textColors = Theme.of(context).extension<AppTextColors>()!;
     final activeScene = dashboardStore.activeSceneName ?? 'None';
     final studioPreview = dashboardStore.studioModePreviewSceneName ?? 'None';
@@ -877,10 +1403,20 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Live Program Scene', style: TextStyle(color: textColors.textSecondary, fontSize: 12.0)),
+              Text(
+                'Live Program Scene',
+                style: TextStyle(
+                  color: textColors.textSecondary,
+                  fontSize: 12.0,
+                ),
+              ),
               Text(
                 activeScene,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.0, color: Colors.redAccent),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13.0,
+                  color: Colors.redAccent,
+                ),
               ),
             ],
           ),
@@ -889,10 +1425,20 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Studio Preview Scene', style: TextStyle(color: textColors.textSecondary, fontSize: 12.0)),
+                Text(
+                  'Studio Preview Scene',
+                  style: TextStyle(
+                    color: textColors.textSecondary,
+                    fontSize: 12.0,
+                  ),
+                ),
                 Text(
                   studioPreview,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.0, color: Colors.greenAccent),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13.0,
+                    color: Colors.greenAccent,
+                  ),
                 ),
               ],
             ),
@@ -901,13 +1447,21 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Studio Mode', style: TextStyle(color: textColors.textSecondary, fontSize: 12.0)),
+              Text(
+                'Studio Mode',
+                style: TextStyle(
+                  color: textColors.textSecondary,
+                  fontSize: 12.0,
+                ),
+              ),
               Text(
                 studioMode ? 'ENABLED' : 'DISABLED',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 12.0,
-                  color: studioMode ? Colors.greenAccent : textColors.textTertiary,
+                  color: studioMode
+                      ? Colors.greenAccent
+                      : textColors.textTertiary,
                 ),
               ),
             ],
@@ -917,7 +1471,10 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
     );
   }
 
-  Widget _buildQuickControlsCard(BuildContext context, DashboardStore dashboardStore) {
+  Widget _buildQuickControlsCard(
+    BuildContext context,
+    DashboardStore dashboardStore,
+  ) {
     final isStudio = dashboardStore.studioMode;
     final isVirtualCam = dashboardStore.isVirtualCamActive;
     final isReplayBuffer = dashboardStore.isReplayBufferActive;
@@ -1045,7 +1602,8 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
     Color? accentColor,
     required VoidCallback onTap,
   }) {
-    final color = accentColor ?? (isActive ? Colors.blueAccent : Colors.white70);
+    final color =
+        accentColor ?? (isActive ? Colors.blueAccent : Colors.white70);
     final bgColor = isActive
         ? (accentColor ?? Colors.blueAccent).withValues(alpha: 0.18)
         : Colors.white.withValues(alpha: 0.05);

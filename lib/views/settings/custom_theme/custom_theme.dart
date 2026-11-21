@@ -19,7 +19,8 @@ import 'widgets/custom_theme_list/custom_theme_list.dart';
 
 /// Custom themes are free and unlocked for all users.
 @visibleForTesting
-bool customThemesUnlocked(Box<dynamic> settingsBox, {ProStore? proStore}) => true;
+bool customThemesUnlocked(Box<dynamic> settingsBox, {ProStore? proStore}) =>
+    true;
 
 class CustomThemeView extends StatefulWidget {
   const CustomThemeView({super.key});

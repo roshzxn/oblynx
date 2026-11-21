@@ -121,7 +121,10 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                     children: [
                       // Top Broadcast Ribbon
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0,
+                          vertical: 6.0,
+                        ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -130,7 +133,10 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                               children: [
                                 // LIVE badge
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: dashboardStore.isLive
                                         ? statusColors.live
@@ -168,7 +174,10 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
 
                                 // REC badge
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: dashboardStore.isRecording
                                         ? statusColors.program
@@ -220,22 +229,34 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                       GestureDetector(
                                         onTap: () {
                                           HapticFeedback.lightImpact();
-                                          setState(() => _showActionDeck = false);
+                                          setState(
+                                            () => _showActionDeck = false,
+                                          );
                                         },
                                         child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10.0,
+                                            vertical: 4.0,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: !_showActionDeck
-                                                ? textColors.accentText.withOpacity(0.25)
+                                                ? textColors.accentText
+                                                      .withOpacity(0.25)
                                                 : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(6.0),
+                                            borderRadius: BorderRadius.circular(
+                                              6.0,
+                                            ),
                                           ),
                                           child: Text(
                                             'Scenes',
                                             style: TextStyle(
                                               fontSize: 11,
-                                              fontWeight: !_showActionDeck ? FontWeight.bold : FontWeight.normal,
-                                              color: !_showActionDeck ? Colors.white : Colors.white60,
+                                              fontWeight: !_showActionDeck
+                                                  ? FontWeight.bold
+                                                  : FontWeight.normal,
+                                              color: !_showActionDeck
+                                                  ? Colors.white
+                                                  : Colors.white60,
                                             ),
                                           ),
                                         ),
@@ -243,22 +264,34 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                       GestureDetector(
                                         onTap: () {
                                           HapticFeedback.lightImpact();
-                                          setState(() => _showActionDeck = true);
+                                          setState(
+                                            () => _showActionDeck = true,
+                                          );
                                         },
                                         child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10.0,
+                                            vertical: 4.0,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: _showActionDeck
-                                                ? textColors.accentText.withOpacity(0.25)
+                                                ? textColors.accentText
+                                                      .withOpacity(0.25)
                                                 : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(6.0),
+                                            borderRadius: BorderRadius.circular(
+                                              6.0,
+                                            ),
                                           ),
                                           child: Text(
                                             'Action Deck',
                                             style: TextStyle(
                                               fontSize: 11,
-                                              fontWeight: _showActionDeck ? FontWeight.bold : FontWeight.normal,
-                                              color: _showActionDeck ? Colors.white : Colors.white60,
+                                              fontWeight: _showActionDeck
+                                                  ? FontWeight.bold
+                                                  : FontWeight.normal,
+                                              color: _showActionDeck
+                                                  ? Colors.white
+                                                  : Colors.white60,
                                             ),
                                           ),
                                         ),
@@ -275,10 +308,14 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                 // Stream Marker Button (1-tap: drop marker, long-press: dialog)
                                 GestureDetector(
                                   onTap: () {
-                                    StreamMarkerHelper.dropMarker(tag: 'Highlight');
+                                    StreamMarkerHelper.dropMarker(
+                                      tag: 'Highlight',
+                                    );
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
-                                        content: Text('Marker created: Highlight'),
+                                        content: Text(
+                                          'Marker created: Highlight',
+                                        ),
                                         duration: Duration(seconds: 1),
                                       ),
                                     );
@@ -288,16 +325,25 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                     StreamMarkerDialog.show(context);
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.amber.withOpacity(0.20),
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: Colors.amber.withOpacity(0.40)),
+                                      border: Border.all(
+                                        color: Colors.amber.withOpacity(0.40),
+                                      ),
                                     ),
                                     child: const Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(CupertinoIcons.bookmark_fill, size: 12, color: Colors.amber),
+                                        Icon(
+                                          CupertinoIcons.bookmark_fill,
+                                          size: 12,
+                                          color: Colors.amber,
+                                        ),
                                         SizedBox(width: 4),
                                         Text(
                                           'MARK',
@@ -320,14 +366,21 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                     setState(() => _showTBar = !_showTBar);
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: _showTBar
-                                          ? textColors.accentText.withOpacity(0.30)
+                                          ? textColors.accentText.withOpacity(
+                                              0.30,
+                                            )
                                           : Colors.white12,
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                        color: _showTBar ? textColors.accentText : Colors.white24,
+                                        color: _showTBar
+                                            ? textColors.accentText
+                                            : Colors.white24,
                                       ),
                                     ),
                                     child: Row(
@@ -336,7 +389,9 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                         Icon(
                                           CupertinoIcons.slider_horizontal_3,
                                           size: 13,
-                                          color: _showTBar ? textColors.accentText : Colors.white70,
+                                          color: _showTBar
+                                              ? textColors.accentText
+                                              : Colors.white70,
                                         ),
                                         const SizedBox(width: 4),
                                         Text(
@@ -344,7 +399,9 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.bold,
-                                            color: _showTBar ? textColors.accentText : Colors.white70,
+                                            color: _showTBar
+                                                ? textColors.accentText
+                                                : Colors.white70,
                                           ),
                                         ),
                                       ],
@@ -356,7 +413,10 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                 // Studio Mode Transition Button
                                 if (studioMode)
                                   CupertinoButton(
-                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 6,
+                                    ),
                                     color: statusColors.program,
                                     borderRadius: BorderRadius.circular(8),
                                     minimumSize: const Size(0, 32),
@@ -369,7 +429,11 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                     child: const Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(CupertinoIcons.play_arrow_solid, size: 12, color: Colors.white),
+                                        Icon(
+                                          CupertinoIcons.play_arrow_solid,
+                                          size: 12,
+                                          color: Colors.white,
+                                        ),
                                         SizedBox(width: 4),
                                         Text(
                                           'TRANSITION',
@@ -399,21 +463,31 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
 
                                   int columns;
                                   if (width > 900) {
-                                    columns = count <= 6 ? 3 : (count <= 8 ? 4 : 5);
+                                    columns = count <= 6
+                                        ? 3
+                                        : (count <= 8 ? 4 : 5);
                                   } else if (width > 600) {
-                                    columns = count <= 4 ? 2 : (count <= 6 ? 3 : 4);
+                                    columns = count <= 4
+                                        ? 2
+                                        : (count <= 6 ? 3 : 4);
                                   } else {
                                     columns = count <= 4 ? 2 : 3;
                                   }
 
                                   return GridView.builder(
-                                    padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 64.0),
-                                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: columns,
-                                      crossAxisSpacing: 12.0,
-                                      mainAxisSpacing: 12.0,
-                                      childAspectRatio: 16 / 10,
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16.0,
+                                      4.0,
+                                      16.0,
+                                      64.0,
                                     ),
+                                    gridDelegate:
+                                        SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: columns,
+                                          crossAxisSpacing: 12.0,
+                                          mainAxisSpacing: 12.0,
+                                          childAspectRatio: 16 / 10,
+                                        ),
                                     itemCount: sortedScenes.length,
                                     itemBuilder: (context, index) {
                                       final scene = sortedScenes[index];
@@ -470,22 +544,27 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                 ),
                                 const SizedBox(width: 12),
                                 GestureDetector(
-                                  onTap: () => setState(() => _showTBar = false),
-                                  child: const Icon(CupertinoIcons.xmark_circle_fill, size: 16, color: Colors.white54),
+                                  onTap: () =>
+                                      setState(() => _showTBar = false),
+                                  child: const Icon(
+                                    CupertinoIcons.xmark_circle_fill,
+                                    size: 16,
+                                    color: Colors.white54,
+                                  ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 8),
                             const Expanded(
-                              child: TBarSlider(
-                                isVertical: true,
-                                width: 68.0,
-                              ),
+                              child: TBarSlider(isVertical: true, width: 68.0),
                             ),
                             const SizedBox(height: 8),
                             // CUT Button
                             CupertinoButton(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               color: Colors.red.withOpacity(0.25),
                               borderRadius: BorderRadius.circular(6),
                               minimumSize: Size.zero,
@@ -500,7 +579,14 @@ class _LandscapeMultiViewState extends State<LandscapeMultiView> {
                                   label: 'Cut Transition',
                                 );
                               },
-                              child: const Text('CUT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.redAccent)),
+                              child: const Text(
+                                'CUT',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.redAccent,
+                                ),
+                              ),
                             ),
                           ],
                         ),

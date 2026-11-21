@@ -1,4 +1,3 @@
-
 /// True for the FOSS build (GitHub APK + F-Droid). That build has no
 /// store SDKs: `tool/foss/prepare.sh` removes `in_app_purchase` /
 /// `purchases_flutter` and swaps this file for one where [kFoss] is a

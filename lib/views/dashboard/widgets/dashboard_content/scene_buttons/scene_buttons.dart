@@ -36,6 +36,7 @@ class SceneButtons extends StatelessWidget {
   void _openReorderSheet(BuildContext context, List<String> scenes) {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => SceneReorderSheet(scenes: scenes),
@@ -131,9 +132,7 @@ class SceneButtons extends StatelessWidget {
             }
 
             if (rawScenes == null || rawScenes.isEmpty) {
-              return const SceneButtonsPlaceholder(
-                text: 'No Scenes available',
-              );
+              return const SceneButtonsPlaceholder(text: 'No Scenes available');
             }
 
             // Apply custom scene ordering
@@ -170,8 +169,11 @@ class SceneButtons extends StatelessWidget {
 
                 if (configuredColumns > 0) {
                   final spacing = AppSpacing.md;
-                  final availableWidth = constraints.maxWidth - (spacing * (configuredColumns - 1));
-                  buttonWidth = ((availableWidth - 0.5) / configuredColumns).floorToDouble();
+                  final availableWidth =
+                      constraints.maxWidth -
+                      (spacing * (configuredColumns - 1));
+                  buttonWidth = ((availableWidth - 0.5) / configuredColumns)
+                      .floorToDouble();
                   buttonHeight = buttonWidth * 0.82; // Stream Deck 16:13 ratio
                 } else {
                   // Auto-fit responsive: 3 columns on phone, more on wider displays
@@ -179,7 +181,8 @@ class SceneButtons extends StatelessWidget {
                       ? (constraints.maxWidth / 140).floor()
                       : 3;
                   final spacing = AppSpacing.md;
-                  final availableWidth = constraints.maxWidth - (spacing * (cols - 1));
+                  final availableWidth =
+                      constraints.maxWidth - (spacing * (cols - 1));
                   buttonWidth = ((availableWidth - 0.5) / cols).floorToDouble();
                   buttonHeight = buttonWidth * 0.82;
                 }
@@ -239,109 +242,153 @@ class SceneButtons extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               // Action Deck Button
-                          CupertinoButton(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            minimumSize: Size.zero,
-                            onPressed: () {
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                builder: (sheetCtx) => Container(
-                                  height: MediaQuery.sizeOf(context).height * 0.75,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF1E1E22),
-                                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Center(
-                                        child: Container(
-                                          width: 36,
-                                          height: 4,
-                                          margin: const EdgeInsets.symmetric(vertical: 12),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white24,
-                                            borderRadius: BorderRadius.circular(2),
-                                          ),
+                              CupertinoButton(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                minimumSize: Size.zero,
+                                onPressed: () {
+                                  showModalBottomSheet(
+                                    context: context,
+                                    useRootNavigator: true,
+                                    isScrollControlled: true,
+                                    backgroundColor: Colors.transparent,
+                                    builder: (sheetCtx) => Container(
+                                      height:
+                                          MediaQuery.sizeOf(context).height *
+                                          0.75,
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFF1E1E22),
+                                        borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(24),
                                         ),
                                       ),
-                                      const Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                                        child: Row(
-                                          children: [
-                                            Icon(CupertinoIcons.bolt_fill, size: 18, color: Colors.amber),
-                                            SizedBox(width: 8),
-                                            Text(
-                                              'Stream Deck Action Pad',
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold,
-                                                color: Colors.white,
+                                      child: Column(
+                                        children: [
+                                          Center(
+                                            child: Container(
+                                              width: 36,
+                                              height: 4,
+                                              margin:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 12,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white24,
+                                                borderRadius:
+                                                    BorderRadius.circular(2),
                                               ),
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                          const Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 16.0,
+                                              vertical: 4.0,
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  CupertinoIcons.bolt_fill,
+                                                  size: 18,
+                                                  color: Colors.amber,
+                                                ),
+                                                SizedBox(width: 8),
+                                                Text(
+                                                  'Stream Deck Action Pad',
+                                                  style: TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Expanded(child: ActionDeckView()),
+                                        ],
                                       ),
-                                      Expanded(
-                                        child: ActionDeckView(),
+                                    ),
+                                  );
+                                },
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      CupertinoIcons.bolt_fill,
+                                      size: 14,
+                                      color: Colors.amber,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'Action Deck',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.amber,
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                              );
-                            },
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(CupertinoIcons.bolt_fill, size: 14, color: Colors.amber),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Action Deck',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.amber),
+                              ),
+                              // Reorder Button
+                              CupertinoButton(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
                                 ),
-                              ],
-                            ),
-                          ),
-                          // Reorder Button
-                          CupertinoButton(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            minimumSize: Size.zero,
-                            onPressed: () => _openReorderSheet(context, sceneNames),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.swap_vert_rounded, size: 16),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Reorder',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                minimumSize: Size.zero,
+                                onPressed: () =>
+                                    _openReorderSheet(context, sceneNames),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.swap_vert_rounded, size: 16),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'Reorder',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          ),
-                          // Columns Selector Button
-                          CupertinoButton(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            minimumSize: Size.zero,
-                            onPressed: () => _showColumnsPicker(context, settingsBox),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(CupertinoIcons.square_grid_2x2, size: 15),
-                                const SizedBox(width: 4),
-                                Text(
-                                  configuredColumns == 0 ? 'Auto' : '${configuredColumns}x',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                              ),
+                              // Columns Selector Button
+                              CupertinoButton(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
                                 ),
-                              ],
-                            ),
+                                minimumSize: Size.zero,
+                                onPressed: () =>
+                                    _showColumnsPicker(context, settingsBox),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      CupertinoIcons.square_grid_2x2,
+                                      size: 15,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      configuredColumns == 0
+                                          ? 'Auto'
+                                          : '${configuredColumns}x',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
                     // Buttons grid
                     Wrap(
                       runSpacing: AppSpacing.md,

@@ -161,7 +161,8 @@ class _DashboardViewState extends State<DashboardView>
     GetIt.instance<DashboardStore>().disposeListeners();
     GetIt.instance<CanvasViewStore>().dispose();
     if (GetIt.instance.isRegistered<SceneThumbnailService>() &&
-        GetIt.instance.checkLazySingletonInstanceExists<SceneThumbnailService>()) {
+        GetIt.instance
+            .checkLazySingletonInstanceExists<SceneThumbnailService>()) {
       GetIt.instance<SceneThumbnailService>().stop();
     }
     super.dispose();

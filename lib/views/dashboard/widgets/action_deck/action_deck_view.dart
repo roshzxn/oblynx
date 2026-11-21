@@ -12,10 +12,7 @@ import '../../../../stores/views/dashboard.dart';
 class ActionDeckView extends StatelessWidget {
   final bool isLandscape;
 
-  const ActionDeckView({
-    super.key,
-    this.isLandscape = false,
-  });
+  const ActionDeckView({super.key, this.isLandscape = false});
 
   @override
   Widget build(BuildContext context) {
@@ -120,9 +117,15 @@ class ActionDeckView extends StatelessWidget {
     final inputs = dashboardStore.allInputs;
 
     MacroType selectedType = MacroType.scene;
-    String selectedSceneName = scenes != null && scenes.isNotEmpty ? scenes.first.sceneName : '';
-    String selectedInputName = inputs.isNotEmpty ? (inputs.first.inputName ?? 'Mic/Aux') : 'Mic/Aux';
-    final titleController = TextEditingController(text: selectedSceneName.isNotEmpty ? selectedSceneName : 'Scene');
+    String selectedSceneName = scenes != null && scenes.isNotEmpty
+        ? scenes.first.sceneName
+        : '';
+    String selectedInputName = inputs.isNotEmpty
+        ? (inputs.first.inputName ?? 'Mic/Aux')
+        : 'Mic/Aux';
+    final titleController = TextEditingController(
+      text: selectedSceneName.isNotEmpty ? selectedSceneName : 'Scene',
+    );
     final hotkeyController = TextEditingController();
 
     void updateSuggestedTitle(MacroType type, StateSetter setDialogState) {
@@ -130,7 +133,9 @@ class ActionDeckView extends StatelessWidget {
         selectedType = type;
         switch (type) {
           case MacroType.scene:
-            titleController.text = selectedSceneName.isNotEmpty ? selectedSceneName : 'Scene';
+            titleController.text = selectedSceneName.isNotEmpty
+                ? selectedSceneName
+                : 'Scene';
             break;
           case MacroType.muteToggle:
             titleController.text = 'Mute $selectedInputName';
@@ -178,7 +183,10 @@ class ActionDeckView extends StatelessWidget {
               children: [
                 const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white12,
                     borderRadius: BorderRadius.circular(8),
@@ -189,15 +197,69 @@ class ActionDeckView extends StatelessWidget {
                     underline: const SizedBox.shrink(),
                     dropdownColor: const Color(0xFF2C2C2E),
                     items: const [
-                      DropdownMenuItem(value: MacroType.scene, child: Text('Scene Switch', style: TextStyle(color: Colors.white, fontSize: 13))),
-                      DropdownMenuItem(value: MacroType.muteToggle, child: Text('Toggle Audio Mute', style: TextStyle(color: Colors.white, fontSize: 13))),
-                      DropdownMenuItem(value: MacroType.recordToggle, child: Text('Toggle Recording', style: TextStyle(color: Colors.white, fontSize: 13))),
-                      DropdownMenuItem(value: MacroType.streamToggle, child: Text('Toggle Streaming', style: TextStyle(color: Colors.white, fontSize: 13))),
-                      DropdownMenuItem(value: MacroType.transition, child: Text('Studio Transition', style: TextStyle(color: Colors.white, fontSize: 13))),
-                      DropdownMenuItem(value: MacroType.screenshot, child: Text('Screenshot', style: TextStyle(color: Colors.white, fontSize: 13))),
-                      DropdownMenuItem(value: MacroType.marker, child: Text('Stream Marker', style: TextStyle(color: Colors.white, fontSize: 13))),
-                      DropdownMenuItem(value: MacroType.studioMode, child: Text('Studio Mode Toggle', style: TextStyle(color: Colors.white, fontSize: 13))),
-                      DropdownMenuItem(value: MacroType.hotkey, child: Text('OBS Hotkey', style: TextStyle(color: Colors.white, fontSize: 13))),
+                      DropdownMenuItem(
+                        value: MacroType.scene,
+                        child: Text(
+                          'Scene Switch',
+                          style: TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: MacroType.muteToggle,
+                        child: Text(
+                          'Toggle Audio Mute',
+                          style: TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: MacroType.recordToggle,
+                        child: Text(
+                          'Toggle Recording',
+                          style: TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: MacroType.streamToggle,
+                        child: Text(
+                          'Toggle Streaming',
+                          style: TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: MacroType.transition,
+                        child: Text(
+                          'Studio Transition',
+                          style: TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: MacroType.screenshot,
+                        child: Text(
+                          'Screenshot',
+                          style: TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: MacroType.marker,
+                        child: Text(
+                          'Stream Marker',
+                          style: TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: MacroType.studioMode,
+                        child: Text(
+                          'Studio Mode Toggle',
+                          style: TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: MacroType.hotkey,
+                        child: Text(
+                          'OBS Hotkey',
+                          style: TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
                     ],
                     onChanged: (val) {
                       if (val != null) {
@@ -207,22 +269,39 @@ class ActionDeckView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                if (selectedType == MacroType.scene && scenes != null && scenes.isNotEmpty) ...[
+                if (selectedType == MacroType.scene &&
+                    scenes != null &&
+                    scenes.isNotEmpty) ...[
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white12,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: DropdownButton<String>(
-                      value: selectedSceneName.isNotEmpty ? selectedSceneName : scenes.first.sceneName,
+                      value: selectedSceneName.isNotEmpty
+                          ? selectedSceneName
+                          : scenes.first.sceneName,
                       isExpanded: true,
                       underline: const SizedBox.shrink(),
                       dropdownColor: const Color(0xFF2C2C2E),
-                      items: scenes.map((s) => DropdownMenuItem(
-                        value: s.sceneName,
-                        child: Text(s.sceneName, style: const TextStyle(color: Colors.white, fontSize: 13)),
-                      )).toList(),
+                      items: scenes
+                          .map(
+                            (s) => DropdownMenuItem(
+                              value: s.sceneName,
+                              child: Text(
+                                s.sceneName,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (val) {
                         if (val != null) {
                           setDialogState(() {
@@ -234,9 +313,13 @@ class ActionDeckView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                ] else if (selectedType == MacroType.muteToggle && inputs.isNotEmpty) ...[
+                ] else if (selectedType == MacroType.muteToggle &&
+                    inputs.isNotEmpty) ...[
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white12,
                       borderRadius: BorderRadius.circular(8),
@@ -248,10 +331,21 @@ class ActionDeckView extends StatelessWidget {
                       isExpanded: true,
                       underline: const SizedBox.shrink(),
                       dropdownColor: const Color(0xFF2C2C2E),
-                      items: inputs.where((i) => i.inputName != null).map((i) => DropdownMenuItem<String>(
-                        value: i.inputName!,
-                        child: Text(i.inputName!, style: const TextStyle(color: Colors.white, fontSize: 13)),
-                      )).toList(),
+                      items: inputs
+                          .where((i) => i.inputName != null)
+                          .map(
+                            (i) => DropdownMenuItem<String>(
+                              value: i.inputName!,
+                              child: Text(
+                                i.inputName!,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (val) {
                         if (val != null) {
                           setDialogState(() {
@@ -266,7 +360,8 @@ class ActionDeckView extends StatelessWidget {
                 ] else if (selectedType == MacroType.hotkey) ...[
                   CupertinoTextField(
                     controller: hotkeyController,
-                    placeholder: 'OBS Hotkey Name (e.g. OBSBasic.StartStreaming)',
+                    placeholder:
+                        'OBS Hotkey Name (e.g. OBSBasic.StartStreaming)',
                     style: const TextStyle(fontSize: 12, color: Colors.white),
                   ),
                   const SizedBox(height: 10),
@@ -421,7 +516,8 @@ class _ActionDeckTileState extends State<_ActionDeckTile> {
             badgeColor = Colors.orangeAccent;
           }
         } else if (action.type == MacroType.scene) {
-          final targetScene = action.payload['sceneName'] as String? ?? action.title;
+          final targetScene =
+              action.payload['sceneName'] as String? ?? action.title;
           if (dashboardStore.activeSceneName == targetScene) {
             isActive = true;
             badgeText = 'LIVE';
@@ -478,17 +574,23 @@ class _ActionDeckTileState extends State<_ActionDeckTile> {
                   center: Alignment.topLeft,
                   radius: 1.2,
                   colors: [
-                    activeColor.withValues(alpha: _isPressed ? 0.50 : (isActive ? 0.40 : 0.25)),
+                    activeColor.withValues(
+                      alpha: _isPressed ? 0.50 : (isActive ? 0.40 : 0.25),
+                    ),
                     const Color(0xFF1C1C1E),
                   ],
                 ),
                 border: Border.all(
-                  color: isActive ? activeColor : (_isPressed ? color : color.withValues(alpha: 0.40)),
+                  color: isActive
+                      ? activeColor
+                      : (_isPressed ? color : color.withValues(alpha: 0.40)),
                   width: isActive || _isPressed ? 2.0 : 1.2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: activeColor.withValues(alpha: isActive ? 0.40 : (_isPressed ? 0.45 : 0.15)),
+                    color: activeColor.withValues(
+                      alpha: isActive ? 0.40 : (_isPressed ? 0.45 : 0.15),
+                    ),
                     blurRadius: isActive || _isPressed ? 12.0 : 6.0,
                     offset: const Offset(0, 3),
                   ),
@@ -501,7 +603,10 @@ class _ActionDeckTileState extends State<_ActionDeckTile> {
                       top: 6,
                       right: 6,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1.5,
+                        ),
                         decoration: BoxDecoration(
                           color: badgeColor,
                           borderRadius: BorderRadius.circular(4),
@@ -523,7 +628,9 @@ class _ActionDeckTileState extends State<_ActionDeckTile> {
                         Icon(
                           iconData,
                           size: 26,
-                          color: _isPressed || isActive ? Colors.white : color.withValues(alpha: 0.95),
+                          color: _isPressed || isActive
+                              ? Colors.white
+                              : color.withValues(alpha: 0.95),
                         ),
                         const SizedBox(height: 8),
                         Padding(

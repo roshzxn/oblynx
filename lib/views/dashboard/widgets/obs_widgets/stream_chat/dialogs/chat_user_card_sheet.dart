@@ -122,8 +122,9 @@ class _ChatUserCardSheetState extends State<ChatUserCardSheet> {
   List<UserCardMessage<ChatMessageEvent>> get _bufferedMessages =>
       this._store.messagesForChatter(this.widget.userId);
 
-  ChatMessageEvent? get _newestBuffered =>
-      this._bufferedMessages.isEmpty ? null : this._bufferedMessages.first.message;
+  ChatMessageEvent? get _newestBuffered => this._bufferedMessages.isEmpty
+      ? null
+      : this._bufferedMessages.first.message;
 
   bool get _isSelf => this._store.user?.id == this.widget.userId;
 
@@ -341,10 +342,9 @@ class _ChatUserCardSheetState extends State<ChatUserCardSheet> {
       deletedMarker:
           snapshot?.marker ??
           (liveInfo == null ? ' -Deleted' : chatTombstoneMarker(liveInfo)),
-      deletedActor:
-          snapshot != null
-              ? snapshot.actor
-              : this._store.deletedMessageActor(event.messageId),
+      deletedActor: snapshot != null
+          ? snapshot.actor
+          : this._store.deletedMessageActor(event.messageId),
     );
   }
 

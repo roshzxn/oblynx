@@ -28,8 +28,16 @@ class DashboardContent extends StatelessWidget {
         SettingsKeys.ExposeHotkeys,
         SettingsKeys.ExposeStudioControls,
         SettingsKeys.ExposeMediaHub,
+        SettingsKeys.ExposeDashboardStats,
       ],
       builder: (context, settingsBox, child) {
+        final exposeStatsOnHome =
+            settingsBox.get(
+                  SettingsKeys.ExposeDashboardStats.name,
+                  defaultValue: false,
+                )
+                as bool;
+
         final List<DashboardElement> order =
             [
                 ...settingsBox.get(
@@ -41,6 +49,10 @@ class DashboardContent extends StatelessWidget {
               /// element. Filtered at read so legacy saved orders (the enum
               /// value stays persisted-data-safe) silently drop it.
               ..remove(DashboardElement.StreamChat);
+
+        if (!exposeStatsOnHome) {
+          order.remove(DashboardElement.OBSStats);
+        }
 
         /// Only [DashboardStore.studioMode] and the canvas switch are read
         /// here, so this Observer fires exclusively on their flips - not on

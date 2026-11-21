@@ -39,16 +39,17 @@ class _TBarSliderState extends State<TBarSlider>
   @override
   void initState() {
     super.initState();
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    )..addListener(() {
-        if (_anim != null) {
-          setState(() {
-            _position = _anim!.value;
-          });
-        }
-      });
+    _animController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 200),
+        )..addListener(() {
+          if (_anim != null) {
+            setState(() {
+              _position = _anim!.value;
+            });
+          }
+        });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _ensureStudioMode();
@@ -64,7 +65,8 @@ class _TBarSliderState extends State<TBarSlider>
 
   String? _resolveTargetScene(DashboardStore dashboardStore) {
     if (dashboardStore.studioModePreviewSceneName != null &&
-        dashboardStore.studioModePreviewSceneName != dashboardStore.activeSceneName) {
+        dashboardStore.studioModePreviewSceneName !=
+            dashboardStore.activeSceneName) {
       return dashboardStore.studioModePreviewSceneName;
     }
     final scenes = dashboardStore.scenes;
@@ -80,7 +82,8 @@ class _TBarSliderState extends State<TBarSlider>
 
   void _primePreviewScene(DashboardStore dashboardStore) {
     if (dashboardStore.studioModePreviewSceneName == null ||
-        dashboardStore.studioModePreviewSceneName == dashboardStore.activeSceneName) {
+        dashboardStore.studioModePreviewSceneName ==
+            dashboardStore.activeSceneName) {
       final target = _resolveTargetScene(dashboardStore);
       if (target != null && target != dashboardStore.activeSceneName) {
         dashboardStore.setStudioModePreviewSceneName(target);
@@ -187,23 +190,29 @@ class _TBarSliderState extends State<TBarSlider>
 
       if (clamped >= 0.85) {
         // Complete transition to program and swap scene
-        _animateTo(1.0, onComplete: () {
-          _commitTransition();
-          HapticFeedback.heavyImpact();
-          // After completing the swap, smooth-reset handle back to 0.0 for next transition
-          _resetTimer?.cancel();
-          _resetTimer = Timer(const Duration(milliseconds: 300), () {
-            if (mounted) {
-              _animateTo(0.0);
-            }
-          });
-        });
+        _animateTo(
+          1.0,
+          onComplete: () {
+            _commitTransition();
+            HapticFeedback.heavyImpact();
+            // After completing the swap, smooth-reset handle back to 0.0 for next transition
+            _resetTimer?.cancel();
+            _resetTimer = Timer(const Duration(milliseconds: 300), () {
+              if (mounted) {
+                _animateTo(0.0);
+              }
+            });
+          },
+        );
       } else if (clamped <= 0.15) {
         // Snap back to preview / cancel transition
-        _animateTo(0.0, onComplete: () {
-          _sendPosition(0.0, release: true);
-          HapticFeedback.lightImpact();
-        });
+        _animateTo(
+          0.0,
+          onComplete: () {
+            _sendPosition(0.0, release: true);
+            HapticFeedback.lightImpact();
+          },
+        );
       } else {
         // Released midway - keep at intermediate position with release: true
         setState(() => _position = clamped);
@@ -228,6 +237,7 @@ class _TBarSliderState extends State<TBarSlider>
 
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: const Color(0xFF1E1E22),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -277,27 +287,41 @@ class _TBarSliderState extends State<TBarSlider>
                         color: isCurrentPvw
                             ? Colors.greenAccent
                             : isCurrentPgm
-                                ? Colors.redAccent
-                                : Colors.white,
+                            ? Colors.redAccent
+                            : Colors.white,
                         fontWeight: isCurrentPvw || isCurrentPgm
                             ? FontWeight.bold
                             : FontWeight.normal,
                       ),
                     ),
                     subtitle: isCurrentPgm
-                        ? const Text('Current Program (Live)',
-                            style: TextStyle(fontSize: 10, color: Colors.redAccent))
+                        ? const Text(
+                            'Current Program (Live)',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.redAccent,
+                            ),
+                          )
                         : isCurrentPvw
-                            ? const Text('Current Preview',
-                                style: TextStyle(
-                                    fontSize: 10, color: Colors.greenAccent))
-                            : null,
+                        ? const Text(
+                            'Current Preview',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.greenAccent,
+                            ),
+                          )
+                        : null,
                     trailing: isCurrentPvw
-                        ? const Icon(CupertinoIcons.checkmark_alt,
-                            color: Colors.greenAccent, size: 18)
+                        ? const Icon(
+                            CupertinoIcons.checkmark_alt,
+                            color: Colors.greenAccent,
+                            size: 18,
+                          )
                         : null,
                     onTap: () {
-                      dashboardStore.setStudioModePreviewSceneName(sc.sceneName);
+                      dashboardStore.setStudioModePreviewSceneName(
+                        sc.sceneName,
+                      );
                       dashboardStore.sendMutation(
                         RequestType.SetCurrentPreviewScene,
                         fields: {'sceneName': sc.sceneName},
@@ -376,11 +400,15 @@ class _TBarSliderState extends State<TBarSlider>
               builder: (context, constraints) {
                 final trackHeight = constraints.maxHeight;
                 const handleHeight = 30.0;
-                final travelDistance = (trackHeight - handleHeight).clamp(1.0, double.infinity);
+                final travelDistance = (trackHeight - handleHeight).clamp(
+                  1.0,
+                  double.infinity,
+                );
 
                 void handleTouch(Offset localPos, bool isFinal) {
                   // Touch mapping: when touch is at handleHeight/2 -> 1.0 (top); at trackHeight - handleHeight/2 -> 0.0 (bottom)
-                  final normalized = 1.0 - ((localPos.dy - handleHeight / 2) / travelDistance);
+                  final normalized =
+                      1.0 - ((localPos.dy - handleHeight / 2) / travelDistance);
                   _updatePosition(normalized, isFinal: isFinal);
                 }
 
@@ -423,7 +451,8 @@ class _TBarSliderState extends State<TBarSlider>
                       // Tick notches at 25%, 50%, 75%
                       ...[0.25, 0.50, 0.75].map((tick) {
                         return Positioned(
-                          bottom: (tick * travelDistance) + (handleHeight / 2) - 1,
+                          bottom:
+                              (tick * travelDistance) + (handleHeight / 2) - 1,
                           left: 4,
                           right: 4,
                           child: Container(
@@ -441,7 +470,10 @@ class _TBarSliderState extends State<TBarSlider>
                           alignment: Alignment.bottomCenter,
                           child: Container(
                             width: 8.0,
-                            height: (trackHeight * _position).clamp(0.0, trackHeight),
+                            height: (trackHeight * _position).clamp(
+                              0.0,
+                              trackHeight,
+                            ),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.bottomCenter,
@@ -463,10 +495,14 @@ class _TBarSliderState extends State<TBarSlider>
                         left: 0,
                         right: 0,
                         child: AnimatedContainer(
-                          duration: _isDragging ? Duration.zero : const Duration(milliseconds: 100),
+                          duration: _isDragging
+                              ? Duration.zero
+                              : const Duration(milliseconds: 100),
                           height: handleHeight,
                           decoration: BoxDecoration(
-                            color: _isDragging ? Colors.white : const Color(0xFF2C2C2E),
+                            color: _isDragging
+                                ? Colors.white
+                                : const Color(0xFF2C2C2E),
                             borderRadius: BorderRadius.circular(8.0),
                             border: Border.all(
                               color: _isDragging
@@ -476,10 +512,11 @@ class _TBarSliderState extends State<TBarSlider>
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: (_isDragging
-                                        ? statusColors.program
-                                        : Colors.black)
-                                    .withValues(alpha: 0.5),
+                                color:
+                                    (_isDragging
+                                            ? statusColors.program
+                                            : Colors.black)
+                                        .withValues(alpha: 0.5),
                                 blurRadius: 8.0,
                                 offset: const Offset(0, 2),
                               ),
@@ -556,7 +593,8 @@ class _TBarSliderState extends State<TBarSlider>
                   Observer(
                     builder: (_) {
                       final store = GetIt.instance<DashboardStore>();
-                      final sceneName = store.studioModePreviewSceneName ??
+                      final sceneName =
+                          store.studioModePreviewSceneName ??
                           _resolveTargetScene(store);
                       if (sceneName == null) return const SizedBox.shrink();
                       return Padding(
@@ -635,10 +673,14 @@ class _TBarSliderState extends State<TBarSlider>
               builder: (context, constraints) {
                 final trackWidth = constraints.maxWidth;
                 const handleWidth = 30.0;
-                final travelDistance = (trackWidth - handleWidth).clamp(1.0, double.infinity);
+                final travelDistance = (trackWidth - handleWidth).clamp(
+                  1.0,
+                  double.infinity,
+                );
 
                 void handleTouch(Offset localPos, bool isFinal) {
-                  final normalized = (localPos.dx - handleWidth / 2) / travelDistance;
+                  final normalized =
+                      (localPos.dx - handleWidth / 2) / travelDistance;
                   _updatePosition(normalized, isFinal: isFinal);
                 }
 
@@ -683,13 +725,13 @@ class _TBarSliderState extends State<TBarSlider>
                         alignment: Alignment.centerLeft,
                         child: Container(
                           height: 8.0,
-                          width: (trackWidth * _position).clamp(0.0, trackWidth),
+                          width: (trackWidth * _position).clamp(
+                            0.0,
+                            trackWidth,
+                          ),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [
-                                statusColors.live,
-                                statusColors.program,
-                              ],
+                              colors: [statusColors.live, statusColors.program],
                             ),
                             borderRadius: BorderRadius.circular(4.0),
                           ),
@@ -702,10 +744,14 @@ class _TBarSliderState extends State<TBarSlider>
                         top: 0,
                         bottom: 0,
                         child: AnimatedContainer(
-                          duration: _isDragging ? Duration.zero : const Duration(milliseconds: 100),
+                          duration: _isDragging
+                              ? Duration.zero
+                              : const Duration(milliseconds: 100),
                           width: handleWidth,
                           decoration: BoxDecoration(
-                            color: _isDragging ? Colors.white : const Color(0xFF2C2C2E),
+                            color: _isDragging
+                                ? Colors.white
+                                : const Color(0xFF2C2C2E),
                             borderRadius: BorderRadius.circular(8.0),
                             border: Border.all(
                               color: _isDragging
@@ -715,10 +761,11 @@ class _TBarSliderState extends State<TBarSlider>
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: (_isDragging
-                                        ? statusColors.program
-                                        : Colors.black)
-                                    .withValues(alpha: 0.5),
+                                color:
+                                    (_isDragging
+                                            ? statusColors.program
+                                            : Colors.black)
+                                        .withValues(alpha: 0.5),
                                 blurRadius: 8.0,
                               ),
                             ],

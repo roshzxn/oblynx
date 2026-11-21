@@ -19,7 +19,6 @@ class ProUnlockedView extends StatelessWidget {
     required this.confettiController,
   });
 
-
   @override
   Widget build(BuildContext context) {
     final Color accent = Theme.of(context).buttonTheme.colorScheme!.secondary;

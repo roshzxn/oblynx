@@ -15,10 +15,9 @@ class ActionDeckStore {
 
   void loadActions() {
     final box = Hive.box(HiveKeys.Settings.name);
-    final rawList = box.get(
-      SettingsKeys.CustomMacroActions.name,
-      defaultValue: <dynamic>[],
-    ) as List;
+    final rawList =
+        box.get(SettingsKeys.CustomMacroActions.name, defaultValue: <dynamic>[])
+            as List;
 
     actions.clear();
 

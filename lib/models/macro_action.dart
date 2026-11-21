@@ -37,7 +37,8 @@ class MacroAction {
     this.payload = const {},
   });
 
-  IconData get iconData => sceneIconFromName(iconKey) ?? CupertinoIcons.bolt_fill;
+  IconData get iconData =>
+      sceneIconFromName(iconKey) ?? CupertinoIcons.bolt_fill;
 
   Map<String, dynamic> toMap() {
     return {
@@ -52,7 +53,9 @@ class MacroAction {
 
   factory MacroAction.fromMap(Map<String, dynamic> map) {
     return MacroAction(
-      id: map['id'] as String? ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id:
+          map['id'] as String? ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       title: map['title'] as String? ?? 'Action',
       iconKey: map['iconKey'] as String? ?? 'star',
       colorValue: map['colorValue'] as int? ?? 0xFF2196F3,
@@ -60,12 +63,15 @@ class MacroAction {
         (t) => t.name == map['type'],
         orElse: () => MacroType.hotkey,
       ),
-      payload: map['payload'] != null ? Map<String, dynamic>.from(map['payload'] as Map) : {},
+      payload: map['payload'] != null
+          ? Map<String, dynamic>.from(map['payload'] as Map)
+          : {},
     );
   }
 
   String toJson() => jsonEncode(toMap());
-  factory MacroAction.fromJson(String source) => MacroAction.fromMap(jsonDecode(source) as Map<String, dynamic>);
+  factory MacroAction.fromJson(String source) =>
+      MacroAction.fromMap(jsonDecode(source) as Map<String, dynamic>);
 
   Future<void> execute(DashboardStore dashboardStore) async {
     HapticFeedback.mediumImpact();
@@ -103,14 +109,13 @@ class MacroAction {
           final all = dashboardStore.allInputs;
           targetInput = all.isNotEmpty ? all.first.inputName : 'Mic/Aux';
         }
-        final matching = dashboardStore.allInputs.where((i) => i.inputName == targetInput);
+        final matching = dashboardStore.allInputs.where(
+          (i) => i.inputName == targetInput,
+        );
         final isMuted = matching.isNotEmpty ? matching.first.inputMuted : false;
         dashboardStore.sendMutation(
           RequestType.SetInputMute,
-          fields: {
-            'inputName': targetInput,
-            'inputMuted': !isMuted,
-          },
+          fields: {'inputName': targetInput, 'inputMuted': !isMuted},
           label: 'Toggle Mute: $targetInput',
         );
         break;
@@ -149,21 +154,21 @@ class MacroAction {
 
       case MacroType.media:
         final inputName = payload['inputName'] as String?;
-        final mediaAction = payload['mediaAction'] as String? ?? 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART';
+        final mediaAction =
+            payload['mediaAction'] as String? ??
+            'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART';
         if (inputName != null && inputName.isNotEmpty) {
           dashboardStore.sendMutation(
             RequestType.TriggerMediaInputAction,
-            fields: {
-              'inputName': inputName,
-              'mediaAction': mediaAction,
-            },
+            fields: {'inputName': inputName, 'mediaAction': mediaAction},
             label: 'Media: $title',
           );
         }
         break;
 
       case MacroType.sourceVisibility:
-        final sceneName = payload['sceneName'] as String? ?? dashboardStore.activeSceneName;
+        final sceneName =
+            payload['sceneName'] as String? ?? dashboardStore.activeSceneName;
         final sceneItemId = payload['sceneItemId'] as int?;
         final enabled = payload['enabled'] as bool? ?? true;
         if (sceneName != null && sceneItemId != null) {

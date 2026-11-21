@@ -81,13 +81,16 @@ class TransitionControls extends StatelessWidget {
                 onTap: () {
                   showModalBottomSheet(
                     context: context,
+                    useRootNavigator: true,
                     backgroundColor: Colors.transparent,
                     builder: (sheetCtx) => Container(
                       height: 340,
                       padding: const EdgeInsets.all(20.0),
                       decoration: const BoxDecoration(
                         color: Color(0xFF1E1E22),
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(20.0),
+                        ),
                       ),
                       child: Column(
                         children: [
@@ -123,7 +126,10 @@ class TransitionControls extends StatelessWidget {
                   );
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10.0,
+                    vertical: 8.0,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white12,
                     borderRadius: BorderRadius.circular(8.0),

@@ -240,10 +240,10 @@ class _ModActionSheetState extends State<ModActionSheet> {
             constraints: BoxConstraints(maxHeight: maxListHeight),
             child: SingleChildScrollView(
               child: this._timeoutStep
-                      ? this._buildTimeoutPresets(context)
-                      : this._warnStep
-                      ? this._buildWarnCompose(context)
-                      : this._buildRootActions(context),
+                  ? this._buildTimeoutPresets(context)
+                  : this._warnStep
+                  ? this._buildWarnCompose(context)
+                  : this._buildRootActions(context),
             ),
           ),
         ],

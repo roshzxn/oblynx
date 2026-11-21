@@ -12,7 +12,8 @@ class StreamHealthWarningPill extends StatefulWidget {
   const StreamHealthWarningPill({super.key, this.compact = false});
 
   @override
-  State<StreamHealthWarningPill> createState() => _StreamHealthWarningPillState();
+  State<StreamHealthWarningPill> createState() =>
+      _StreamHealthWarningPillState();
 }
 
 class _StreamHealthWarningPillState extends State<StreamHealthWarningPill>
@@ -98,24 +99,21 @@ class _StreamHealthWarningPillState extends State<StreamHealthWarningPill>
               boxShadow: hasAlerts
                   ? [
                       BoxShadow(
-                        color: (highestSeverity == IncidentSeverity.critical
-                                ? Colors.redAccent
-                                : Colors.amber)
-                            .withOpacity(0.4),
+                        color:
+                            (highestSeverity == IncidentSeverity.critical
+                                    ? Colors.redAccent
+                                    : Colors.amber)
+                                .withOpacity(0.4),
                         blurRadius: 8.0,
                         spreadRadius: 1.0,
-                      )
+                      ),
                     ]
                   : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  icon,
-                  size: widget.compact ? 12 : 14,
-                  color: textColor,
-                ),
+                Icon(icon, size: widget.compact ? 12 : 14, color: textColor),
                 const SizedBox(width: 4),
                 Text(
                   text,
@@ -128,7 +126,10 @@ class _StreamHealthWarningPillState extends State<StreamHealthWarningPill>
                 if (hasAlerts && incidents.length > 1 && !widget.compact) ...[
                   const SizedBox(width: 4),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 1,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white24,
                       borderRadius: BorderRadius.circular(6),
@@ -149,10 +150,7 @@ class _StreamHealthWarningPillState extends State<StreamHealthWarningPill>
         );
 
         if (hasAlerts) {
-          return ScaleTransition(
-            scale: _pulseAnimation,
-            child: pillWidget,
-          );
+          return ScaleTransition(scale: _pulseAnimation, child: pillWidget);
         }
 
         return pillWidget;

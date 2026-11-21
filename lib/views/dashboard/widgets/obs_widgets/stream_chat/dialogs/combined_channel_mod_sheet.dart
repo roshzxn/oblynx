@@ -92,9 +92,7 @@ CombinedModBlock? combinedModBlock(CombinedSource source) {
       if (youTube.isSignedInState && youTube.signedInWithoutChannel) {
         return CombinedModBlock.noChannel;
       }
-      if (!youTube.isSignedInState ||
-          !youTube.canWrite ||
-          source.needsSignIn) {
+      if (!youTube.isSignedInState || !youTube.canWrite || source.needsSignIn) {
         return CombinedModBlock.signedOut;
       }
       return source.unavailable ? CombinedModBlock.unavailable : null;

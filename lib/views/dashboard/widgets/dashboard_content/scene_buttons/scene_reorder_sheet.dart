@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../../../models/scene_customization.dart';
@@ -7,10 +8,7 @@ import '../../../../../utils/scene_customization_helper.dart';
 class SceneReorderSheet extends StatefulWidget {
   final List<String> scenes;
 
-  const SceneReorderSheet({
-    super.key,
-    required this.scenes,
-  });
+  const SceneReorderSheet({super.key, required this.scenes});
 
   @override
   State<SceneReorderSheet> createState() => _SceneReorderSheetState();
@@ -131,7 +129,10 @@ class _SceneReorderSheetState extends State<SceneReorderSheet> {
                     ),
                   ),
                   child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 2,
+                    ),
                     leading: Container(
                       width: 36,
                       height: 36,
@@ -188,7 +189,10 @@ class _SceneReorderSheetState extends State<SceneReorderSheet> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.primaryColor,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -198,6 +202,7 @@ class _SceneReorderSheetState extends State<SceneReorderSheet> {
               ),
             ],
           ),
+          SizedBox(height: max(MediaQuery.paddingOf(context).bottom, 16.0)),
         ],
       ),
     );

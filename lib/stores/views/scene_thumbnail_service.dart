@@ -78,7 +78,10 @@ class SceneThumbnailService {
 
     final activeScene = dashboardStore.activeSceneName;
     final studioPreview = dashboardStore.studioModePreviewSceneName;
-    final isStudioMode = dashboardStore.studioMode && studioPreview != null && studioPreview != activeScene;
+    final isStudioMode =
+        dashboardStore.studioMode &&
+        studioPreview != null &&
+        studioPreview != activeScene;
 
     // Dual-speed priority scheduling:
     // When in normal mode: 2 out of every 3 frames refresh the live program scene (~12-15 FPS)
@@ -87,7 +90,9 @@ class SceneThumbnailService {
     _cycleTick = (_cycleTick + 1) % 3;
 
     if (isStudioMode) {
-      if (_cycleTick == 0 && activeScene != null && _sceneNames.contains(activeScene)) {
+      if (_cycleTick == 0 &&
+          activeScene != null &&
+          _sceneNames.contains(activeScene)) {
         targetScene = activeScene;
       } else if (_cycleTick == 1 && _sceneNames.contains(studioPreview)) {
         targetScene = studioPreview;
@@ -95,7 +100,9 @@ class SceneThumbnailService {
         targetScene = _getNextBackgroundScene(activeScene, studioPreview);
       }
     } else {
-      if (_cycleTick != 2 && activeScene != null && _sceneNames.contains(activeScene)) {
+      if (_cycleTick != 2 &&
+          activeScene != null &&
+          _sceneNames.contains(activeScene)) {
         // Ticks 0 and 1 -> Active Program scene
         targetScene = activeScene;
       } else {

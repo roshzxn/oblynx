@@ -42,9 +42,7 @@ const Duration kChatTtsStaleAfter = Duration(seconds: 15);
 /// message was read or stopped. iOS speaks with the silent switch on and
 /// lowers other apps' audio while reading.
 class PlatformTtsSpeaker implements ChatTtsSpeaker {
-  static const MethodChannel _channel = MethodChannel(
-    'com.oblynx.app/tts',
-  );
+  static const MethodChannel _channel = MethodChannel('com.oblynx.app/tts');
 
   /// Platforms without the channel (desktop, tests) stay silent
   Future<void> _invoke(String method, [Object? arguments]) async {

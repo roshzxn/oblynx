@@ -85,9 +85,11 @@ class AudioMonitorStore {
 
   /// The active host IP or domain where OBS is running.
   String get effectiveHost {
-    if (_customHostUrl.value != null && _customHostUrl.value!.trim().isNotEmpty) {
+    if (_customHostUrl.value != null &&
+        _customHostUrl.value!.trim().isNotEmpty) {
       final custom = _customHostUrl.value!.trim();
-      final clean = custom.startsWith('http://') || custom.startsWith('https://')
+      final clean =
+          custom.startsWith('http://') || custom.startsWith('https://')
           ? custom
           : 'http://$custom';
       final uri = Uri.tryParse(clean);
@@ -102,11 +104,14 @@ class AudioMonitorStore {
         final host =
             GetIt.instance<NetworkStore>().activeSession?.connection.host;
         if (host != null && host.trim().isNotEmpty) {
-          final clean = host.startsWith('http://') || host.startsWith('https://')
+          final clean =
+              host.startsWith('http://') || host.startsWith('https://')
               ? host
               : 'http://$host';
           final uri = Uri.tryParse(clean);
-          return uri?.host.isNotEmpty == true ? uri!.host : host.split(':').first;
+          return uri?.host.isNotEmpty == true
+              ? uri!.host
+              : host.split(':').first;
         }
       }
     } catch (_) {}
@@ -117,15 +122,22 @@ class AudioMonitorStore {
         final box = Hive.box(HiveKeys.SavedConnections.name);
         final connections = box.values.toList();
         if (connections.isNotEmpty) {
-          connections.sort((a, b) => ((b as dynamic).lastConnectedMs ?? 0)
-              .compareTo((a as dynamic).lastConnectedMs ?? 0));
+          connections.sort(
+            (a, b) => ((b as dynamic).lastConnectedMs ?? 0).compareTo(
+              (a as dynamic).lastConnectedMs ?? 0,
+            ),
+          );
           final savedHost = (connections.first as dynamic).host as String?;
           if (savedHost != null && savedHost.trim().isNotEmpty) {
-            final clean = savedHost.startsWith('http://') || savedHost.startsWith('https://')
+            final clean =
+                savedHost.startsWith('http://') ||
+                    savedHost.startsWith('https://')
                 ? savedHost
                 : 'http://$savedHost';
             final uri = Uri.tryParse(clean);
-            return uri?.host.isNotEmpty == true ? uri!.host : savedHost.split(':').first;
+            return uri?.host.isNotEmpty == true
+                ? uri!.host
+                : savedHost.split(':').first;
           }
         }
       }
@@ -136,18 +148,22 @@ class AudioMonitorStore {
 
   /// Full stream URL (e.g. http://192.168.1.100:4456/stream).
   String get streamUrl {
-    if (_customHostUrl.value != null && _customHostUrl.value!.trim().isNotEmpty) {
+    if (_customHostUrl.value != null &&
+        _customHostUrl.value!.trim().isNotEmpty) {
       final custom = _customHostUrl.value!.trim();
       if (custom.contains('/stream')) {
         return custom.startsWith('http://') || custom.startsWith('https://')
             ? custom
             : 'http://$custom';
       }
-      final clean = custom.startsWith('http://') || custom.startsWith('https://')
+      final clean =
+          custom.startsWith('http://') || custom.startsWith('https://')
           ? custom
           : 'http://$custom';
       final uri = Uri.tryParse(clean);
-      final hostname = uri?.host.isNotEmpty == true ? uri!.host : custom.split(':').first;
+      final hostname = uri?.host.isNotEmpty == true
+          ? uri!.host
+          : custom.split(':').first;
       final port = (uri != null && uri.hasPort) ? uri.port : kDefaultRelayPort;
       return 'http://$hostname:$port/stream';
     }
@@ -157,7 +173,9 @@ class AudioMonitorStore {
         ? host
         : 'http://$host';
     final uri = Uri.tryParse(cleanHost);
-    final hostname = (uri?.host.isNotEmpty == true) ? uri!.host : host.split(':').first;
+    final hostname = (uri?.host.isNotEmpty == true)
+        ? uri!.host
+        : host.split(':').first;
     // ALWAYS use kDefaultRelayPort (4456) for the companion relay when auto-derived
     return 'http://$hostname:$kDefaultRelayPort/stream';
   }

@@ -6,17 +6,9 @@ import '../../types/classes/stream/events/input_volume_meters.dart';
 import '../../types/enums/hive_keys.dart';
 import '../../types/enums/settings_keys.dart';
 
-enum IncidentType {
-  audioClipping,
-  networkCongestion,
-  encoderLag,
-  lowDiskSpace,
-}
+enum IncidentType { audioClipping, networkCongestion, encoderLag, lowDiskSpace }
 
-enum IncidentSeverity {
-  warning,
-  critical,
-}
+enum IncidentSeverity { warning, critical }
 
 class StreamHealthIncident {
   final String id;
@@ -39,7 +31,8 @@ class StreamHealthIncident {
 }
 
 class StreamHealthAlerterService {
-  final ObservableList<StreamHealthIncident> activeIncidents = ObservableList<StreamHealthIncident>();
+  final ObservableList<StreamHealthIncident> activeIncidents =
+      ObservableList<StreamHealthIncident>();
 
   final Map<IncidentType, DateTime> _lastAlertTimes = {};
 
@@ -62,47 +55,71 @@ class StreamHealthAlerterService {
 
   bool get audioClippingEnabled {
     final box = Hive.box(HiveKeys.Settings.name);
-    return box.get(SettingsKeys.StreamAlertAudioClipping.name, defaultValue: true) as bool;
+    return box.get(
+          SettingsKeys.StreamAlertAudioClipping.name,
+          defaultValue: true,
+        )
+        as bool;
   }
 
   set audioClippingEnabled(bool val) {
-    Hive.box(HiveKeys.Settings.name).put(SettingsKeys.StreamAlertAudioClipping.name, val);
+    Hive.box(
+      HiveKeys.Settings.name,
+    ).put(SettingsKeys.StreamAlertAudioClipping.name, val);
   }
 
   bool get networkCongestionEnabled {
     final box = Hive.box(HiveKeys.Settings.name);
-    return box.get(SettingsKeys.StreamAlertNetworkCongestion.name, defaultValue: true) as bool;
+    return box.get(
+          SettingsKeys.StreamAlertNetworkCongestion.name,
+          defaultValue: true,
+        )
+        as bool;
   }
 
   set networkCongestionEnabled(bool val) {
-    Hive.box(HiveKeys.Settings.name).put(SettingsKeys.StreamAlertNetworkCongestion.name, val);
+    Hive.box(
+      HiveKeys.Settings.name,
+    ).put(SettingsKeys.StreamAlertNetworkCongestion.name, val);
   }
 
   bool get encoderLagEnabled {
     final box = Hive.box(HiveKeys.Settings.name);
-    return box.get(SettingsKeys.StreamAlertEncoderLag.name, defaultValue: true) as bool;
+    return box.get(SettingsKeys.StreamAlertEncoderLag.name, defaultValue: true)
+        as bool;
   }
 
   set encoderLagEnabled(bool val) {
-    Hive.box(HiveKeys.Settings.name).put(SettingsKeys.StreamAlertEncoderLag.name, val);
+    Hive.box(
+      HiveKeys.Settings.name,
+    ).put(SettingsKeys.StreamAlertEncoderLag.name, val);
   }
 
   bool get lowDiskSpaceEnabled {
     final box = Hive.box(HiveKeys.Settings.name);
-    return box.get(SettingsKeys.StreamAlertLowDiskSpace.name, defaultValue: true) as bool;
+    return box.get(
+          SettingsKeys.StreamAlertLowDiskSpace.name,
+          defaultValue: true,
+        )
+        as bool;
   }
 
   set lowDiskSpaceEnabled(bool val) {
-    Hive.box(HiveKeys.Settings.name).put(SettingsKeys.StreamAlertLowDiskSpace.name, val);
+    Hive.box(
+      HiveKeys.Settings.name,
+    ).put(SettingsKeys.StreamAlertLowDiskSpace.name, val);
   }
 
   bool get hapticsEnabled {
     final box = Hive.box(HiveKeys.Settings.name);
-    return box.get(SettingsKeys.StreamAlertHaptics.name, defaultValue: true) as bool;
+    return box.get(SettingsKeys.StreamAlertHaptics.name, defaultValue: true)
+        as bool;
   }
 
   set hapticsEnabled(bool val) {
-    Hive.box(HiveKeys.Settings.name).put(SettingsKeys.StreamAlertHaptics.name, val);
+    Hive.box(
+      HiveKeys.Settings.name,
+    ).put(SettingsKeys.StreamAlertHaptics.name, val);
   }
 
   // --- Checkers ---
@@ -111,7 +128,8 @@ class StreamHealthAlerterService {
     if (!audioClippingEnabled) return;
 
     for (final input in inputs) {
-      if (input.inputLevelsMul == null || input.inputLevelsMul!.isEmpty) continue;
+      if (input.inputLevelsMul == null || input.inputLevelsMul!.isEmpty)
+        continue;
 
       bool isClipping = false;
       for (final channel in input.inputLevelsMul!) {
@@ -131,7 +149,8 @@ class StreamHealthAlerterService {
             severity: IncidentSeverity.warning,
             title: 'Audio Clipping',
             message: '$name is peaking into distortion (&ge; 0 dB)',
-            recommendation: 'Lower the volume slider or turn down your microphone gain in OBS.',
+            recommendation:
+                'Lower the volume slider or turn down your microphone gain in OBS.',
             timestamp: DateTime.now(),
           ),
         );
@@ -178,7 +197,8 @@ class StreamHealthAlerterService {
             severity: IncidentSeverity.critical,
             title: 'Network Dropping Frames',
             message: netMsg,
-            recommendation: 'Lower your streaming bitrate or check your internet connection.',
+            recommendation:
+                'Lower your streaming bitrate or check your internet connection.',
             timestamp: DateTime.now(),
           ),
         );
@@ -199,7 +219,8 @@ class StreamHealthAlerterService {
               severity: IncidentSeverity.warning,
               title: 'GPU Rendering Lag',
               message: 'GPU skipped $renderDelta frames rendering scenes.',
-              recommendation: 'Cap game frame rate or lower canvas resolution / GPU intensive filters.',
+              recommendation:
+                  'Cap game frame rate or lower canvas resolution / GPU intensive filters.',
               timestamp: DateTime.now(),
             ),
           );
@@ -210,8 +231,10 @@ class StreamHealthAlerterService {
               type: IncidentType.encoderLag,
               severity: IncidentSeverity.warning,
               title: 'Encoder Overload',
-              message: 'Video encoder skipped $outputDelta frames encoding video.',
-              recommendation: 'Switch to a faster NVENC/CPU encoder preset or reduce output resolution.',
+              message:
+                  'Video encoder skipped $outputDelta frames encoding video.',
+              recommendation:
+                  'Switch to a faster NVENC/CPU encoder preset or reduce output resolution.',
               timestamp: DateTime.now(),
             ),
           );
@@ -233,7 +256,8 @@ class StreamHealthAlerterService {
             severity: IncidentSeverity.critical,
             title: 'Low Recording Storage',
             message: 'Only $freeGB GB remaining on the recording drive!',
-            recommendation: 'Free up disk space on the recording drive or split the recording file.',
+            recommendation:
+                'Free up disk space on the recording drive or split the recording file.',
             timestamp: DateTime.now(),
           ),
         );
