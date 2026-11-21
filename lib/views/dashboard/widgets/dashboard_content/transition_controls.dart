@@ -83,7 +83,7 @@ class TransitionControls extends StatelessWidget {
                     context: context,
                     backgroundColor: Colors.transparent,
                     builder: (sheetCtx) => Container(
-                      height: 280,
+                      height: 340,
                       padding: const EdgeInsets.all(20.0),
                       decoration: const BoxDecoration(
                         color: Color(0xFF1E1E22),
@@ -113,8 +113,8 @@ class TransitionControls extends StatelessWidget {
                           const Expanded(
                             child: TBarSlider(
                               isVertical: true,
-                              height: 170.0,
-                              width: 80.0,
+                              height: 220.0,
+                              width: 88.0,
                             ),
                           ),
                         ],
