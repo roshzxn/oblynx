@@ -25,13 +25,14 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity: FlutterActivity() {
   private var chatTts: ChatTts? = null
   private var audioMonitor: AudioMonitorPlayer? = null
+  private var displayManager: DisplayRefreshRateManager? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableHighRefreshRate()
   }
 
-  private fun enableHighRefreshRate() {
+  fun setDisplayRefreshRate(enabled: Boolean): Boolean {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
       try {
         val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -41,6 +42,13 @@ class MainActivity: FlutterActivity() {
           windowManager.defaultDisplay
         }
         display?.let {
+          if (!enabled) {
+            val params = window.attributes
+            params.preferredDisplayModeId = 0
+            window.attributes = params
+            android.util.Log.i("MainActivity", "Reset display refresh rate to default/60Hz")
+            return true
+          }
           var maxMode = it.mode
           var maxRate = 0.0f
           for (m in it.supportedModes) {
@@ -49,21 +57,30 @@ class MainActivity: FlutterActivity() {
               maxMode = m
             }
           }
-          if (maxRate > 60.0f) {
-            val params = window.attributes
-            params.preferredDisplayModeId = maxMode.modeId
-            window.attributes = params
-            android.util.Log.i("MainActivity", "Unlocked high display refresh rate: ${maxRate}Hz (modeId: ${maxMode.modeId})")
-          }
+          val params = window.attributes
+          params.preferredDisplayModeId = maxMode.modeId
+          window.attributes = params
+          android.util.Log.i("MainActivity", "Set display refresh rate: ${maxRate}Hz (modeId: ${maxMode.modeId})")
+          return true
         }
       } catch (e: Exception) {
         android.util.Log.w("MainActivity", "Failed to configure display refresh rate: ${e.message}")
+        return false
       }
     }
+    return false
+  }
+
+  private fun enableHighRefreshRate() {
+    setDisplayRefreshRate(true)
   }
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
+    displayManager = DisplayRefreshRateManager(
+      this,
+      MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.oblynx.app/display"),
+    )
     chatTts = ChatTts(
       this,
       MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.oblynx.app/tts"),
@@ -75,11 +92,69 @@ class MainActivity: FlutterActivity() {
   }
 
   override fun onDestroy() {
+    displayManager?.shutdown()
+    displayManager = null
     chatTts?.shutdown()
     chatTts = null
     audioMonitor?.shutdown()
     audioMonitor = null
     super.onDestroy()
+  }
+}
+
+class DisplayRefreshRateManager(
+  private val activity: MainActivity,
+  private val channel: MethodChannel
+) : MethodChannel.MethodCallHandler {
+  init {
+    channel.setMethodCallHandler(this)
+  }
+
+  override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+    when (call.method) {
+      "setHighRefreshRate" -> {
+        val enabled = call.argument<Boolean>("enabled") ?: true
+        val success = activity.setDisplayRefreshRate(enabled)
+        result.success(success)
+      }
+      "getRefreshRateInfo" -> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+          try {
+            val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+              activity.display
+            } else {
+              @Suppress("DEPRECATION")
+              activity.windowManager.defaultDisplay
+            }
+            display?.let {
+              var maxRate = 0.0f
+              val rates = mutableListOf<Float>()
+              for (m in it.supportedModes) {
+                rates.add(m.refreshRate)
+                if (m.refreshRate > maxRate) {
+                  maxRate = m.refreshRate
+                }
+              }
+              result.success(mapOf(
+                "currentRefreshRate" to it.mode.refreshRate.toDouble(),
+                "maxRefreshRate" to maxRate.toDouble(),
+                "supportedRates" to rates.map { r -> r.toDouble() }
+              ))
+              return
+            }
+          } catch (e: Exception) {
+            result.error("ERROR", e.message, null)
+            return
+          }
+        }
+        result.success(emptyMap<String, Any>())
+      }
+      else -> result.notImplemented()
+    }
+  }
+
+  fun shutdown() {
+    channel.setMethodCallHandler(null)
   }
 }
 

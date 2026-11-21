@@ -481,6 +481,14 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
     final primaryColor = isFps ? Colors.greenAccent : Colors.orangeAccent;
     final secondaryColor = isFps ? Colors.cyanAccent : Colors.purpleAccent;
 
+    final double maxObservedFps = points.isEmpty
+        ? 60.0
+        : points.map((p) => p.fps).fold(60.0, math.max);
+    final double fpsMaxY = math.max(
+      70.0,
+      ((maxObservedFps + 10) / 10).ceil() * 10.0,
+    );
+
     final List<FlSpot> primarySpots = [];
 
     for (int i = 0; i < points.length; i++) {
@@ -551,7 +559,7 @@ class _ObsStatsBodyState extends State<_ObsStatsBody> {
                   : LineChart(
                       LineChartData(
                         minY: 0,
-                        maxY: isFps ? 70 : 100,
+                        maxY: isFps ? fpsMaxY : 100,
                         minX: 0,
                         maxX: math.max(
                           _selectedWindowSeconds.toDouble(),

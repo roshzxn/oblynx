@@ -11,6 +11,7 @@ import '../../../shared/general/transculent_cupertino_navbar_wrapper.dart';
 import '../../../stores/views/canvas_view.dart';
 import '../../../types/enums/hive_keys.dart';
 import '../../../types/enums/settings_keys.dart';
+import '../../../utils/display_helper.dart';
 import '../widgets/action_block.dart/action_block.dart';
 import '../widgets/action_block.dart/block_entry.dart';
 
@@ -417,6 +418,7 @@ class DashboardCustomisationView extends StatelessWidget {
                           SettingsKeys.HighRefreshRateEnabled.name,
                           val,
                         );
+                        DisplayHelper.setHighRefreshRate(val);
                       },
                     ),
                   ),
