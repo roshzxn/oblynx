@@ -20,7 +20,6 @@ import 'package:obs_blade/utils/pro_purchase_service.dart';
 import 'package:obs_blade/views/chat/widgets/activity/activity_feed.dart';
 
 import '../persistence/support/hive_test_harness.dart';
-import '../pro/support/fake_pro_purchase_gateway.dart';
 
 class _NoRelay extends KickEventsRelayClient {
   @override
@@ -328,9 +327,7 @@ void main() {
       await Hive.openBox(HiveKeys.Settings.name);
       await settings().put(SettingsKeys.BoughtPro.name, true);
       await settings().put(SettingsKeys.ProColdStartRestoreDone.name, true);
-      proStore = ProStore(
-        service: ProPurchaseService(gateway: FakeProPurchaseGateway()),
-      )..init();
+      proStore = ProStore()..init();
       GetIt.instance.registerSingleton<ProStore>(proStore);
       persistence = MemoryActivityPersistence();
       store = build();

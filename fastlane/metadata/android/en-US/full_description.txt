@@ -1,6 +1,6 @@
-DISCLAIMER: This app is not in any way affiliated with OBS (Open Broadcaster Software). It's an unofficial, free and open source app to control OBS (https://github.com/Kounex/obs_blade)
+DISCLAIMER: This app is not in any way affiliated with OBS (Open Broadcaster Software). It's an unofficial, free and open source app to control OBS (https://github.com/roshzxn/oblynx)
 
-OBS Blade is your stream companion. Connect to OBS over your network and run your whole show from your phone or tablet - no need to jump back to your PC mid-stream.
+Oblynx is your stream companion. Connect to OBS over your network and run your whole show from your phone or tablet - no need to jump back to your PC mid-stream.
 
 Built for phone and tablet alike. Needs OBS Studio 28 or newer (OBS WebSocket 5 is built in).
 
@@ -19,6 +19,6 @@ Built for phone and tablet alike. Needs OBS Studio 28 or newer (OBS WebSocket 5 
 
 This is the open source build: no in-app purchases, no tracking. The App Store / Google Play version additionally sells "Pro" extras (native chat engines, activity feed, chat read aloud, custom themes) - those aren't part of this build.
 
-Got a bug, an idea or a feature request? Get in touch - on GitHub or at contact@kounex.com
+Got a bug, an idea or a feature request? Get in touch on GitHub: https://github.com/roshzxn/oblynx/issues
 
 Coming from 3.2.0? Uninstall it first - the signing key changed, so Android won't update it in place.

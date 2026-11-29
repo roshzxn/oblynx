@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.kounex" "\0"
-            VALUE "FileDescription", "A new Flutter project." "\0"
+            VALUE "CompanyName", "oblynx" "\0"
+            VALUE "FileDescription", "Oblynx - OBS Studio Remote" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "obs_blade" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2021 com.kounex. All rights reserved." "\0"
-            VALUE "OriginalFilename", "obs_blade.exe" "\0"
-            VALUE "ProductName", "obs_blade" "\0"
+            VALUE "InternalName", "oblynx" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 oblynx. All rights reserved." "\0"
+            VALUE "OriginalFilename", "oblynx.exe" "\0"
+            VALUE "ProductName", "oblynx" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

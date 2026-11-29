@@ -18,7 +18,6 @@ import 'package:obs_blade/views/settings/faq/faq.dart';
 import 'package:obs_blade/views/settings/settings.dart';
 
 import '../persistence/support/hive_test_harness.dart';
-import '../pro/support/fake_pro_purchase_gateway.dart';
 
 /// The FOSS build's UI (docs/foss-build.md): Pro left out entirely, not
 /// locked. Runs only with the FOSS define on the regular tree:
@@ -66,9 +65,7 @@ void main() {
       ChatEngine.native,
     );
 
-    proStore = ProStore(
-      service: ProPurchaseService(gateway: FakeProPurchaseGateway()),
-    )..init();
+    proStore = ProStore()..init();
     GetIt.instance.registerSingleton<ProStore>(proStore);
   });
 

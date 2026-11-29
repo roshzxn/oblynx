@@ -23,7 +23,6 @@ import 'package:obs_blade/views/dashboard/widgets/obs_widgets/stream_chat/native
 import 'package:obs_blade/shared/design/design.dart';
 import 'package:obs_blade/views/dashboard/widgets/obs_widgets/stream_chat/chat_username_bar.dart/native_channel_dropdown.dart';
 import '../persistence/support/hive_test_harness.dart';
-import '../pro/support/fake_pro_purchase_gateway.dart';
 import 'support/fake_twitch_services.dart';
 
 const _modScopes = [
@@ -85,9 +84,7 @@ void main() {
     /// cold-start restore is skipped so no store call fires.
     await settingsBox().put(SettingsKeys.BoughtPro.name, true);
     await settingsBox().put(SettingsKeys.ProColdStartRestoreDone.name, true);
-    proStore = ProStore(
-      service: ProPurchaseService(gateway: FakeProPurchaseGateway()),
-    )..init();
+    proStore = ProStore()..init();
     GetIt.instance.registerSingleton<ProStore>(proStore);
 
     store = TwitchChatStore(

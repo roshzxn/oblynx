@@ -14,7 +14,6 @@ import 'package:obs_blade/utils/pro_purchase_service.dart';
 import 'package:obs_blade/views/dashboard/widgets/obs_widgets/stream_chat/stream_chat.dart';
 
 import '../persistence/support/hive_test_harness.dart';
-import '../pro/support/fake_pro_purchase_gateway.dart';
 
 Widget wrap(Widget child) => MaterialApp(
   theme: ThemeData(
@@ -39,9 +38,7 @@ void main() {
     await settingsBox().put(SettingsKeys.BoughtPro.name, true);
     await settingsBox().put(SettingsKeys.ProColdStartRestoreDone.name, true);
 
-    proStore = ProStore(
-      service: ProPurchaseService(gateway: FakeProPurchaseGateway()),
-    )..init();
+    proStore = ProStore()..init();
     GetIt.instance.registerSingleton<ProStore>(proStore);
   });
 

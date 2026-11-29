@@ -21,7 +21,6 @@ import 'package:obs_blade/utils/pro_purchase_service.dart';
 import 'package:obs_blade/views/dashboard/widgets/obs_widgets/stream_chat/chat_tts_controls.dart';
 
 import '../persistence/support/hive_test_harness.dart';
-import '../pro/support/fake_pro_purchase_gateway.dart';
 
 class _HangingSpeaker implements ChatTtsSpeaker {
   final List<String> spoken = [];
@@ -79,9 +78,7 @@ void main() {
     await harness.init();
     await harness.openAllBoxes();
     await settings().put(SettingsKeys.ProColdStartRestoreDone.name, true);
-    proStore = ProStore(
-      service: ProPurchaseService(gateway: FakeProPurchaseGateway()),
-    )..init();
+    proStore = ProStore()..init();
     GetIt.instance.registerSingleton<ProStore>(proStore);
 
     speaker = _HangingSpeaker();

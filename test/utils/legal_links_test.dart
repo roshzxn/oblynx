@@ -44,8 +44,8 @@ void main() {
   );
 
   test('the legal pages live on the website', () {
-    expect('$kPrivacyPolicyUri', 'https://obs-blade.kounex.com/privacy-policy');
-    expect('$kImprintUri', 'https://obs-blade.kounex.com/imprint');
+    expect('$kPrivacyPolicyUri', 'https://github.com/roshzxn/oblynx#privacy');
+    expect('$kImprintUri', 'https://github.com/roshzxn/oblynx#license');
   });
 
   testWidgets('opens the page in the in-app browser', (tester) async {
@@ -55,7 +55,7 @@ void main() {
 
     expect(launcher.launches, [
       (
-        'https://obs-blade.kounex.com/privacy-policy',
+        'https://github.com/roshzxn/oblynx#privacy',
         PreferredLaunchMode.inAppBrowserView,
       ),
     ]);

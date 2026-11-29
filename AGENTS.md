@@ -3,7 +3,7 @@
 Flutter remote for OBS Studio via **OBS WebSocket v5** (**iOS/Android — phone and
 tablet / large-screen first-party**). Great UI on both form factors is a product
 requirement, not an afterthought.
-Repo: `Kounex/obs_blade` (**public**) · branches: `master`, `redesign`, `legacy` (`foss` = retired 3.2.0 FOSS branch).
+Repo: `roshzxn/oblynx` (**public**) · branches: `master`.
 
 > **Docs hygiene (public repo):** no credentials, personal absolute paths,
 > device IDs, or LAN/WAN addresses in tracked files. Write docs and tooling so

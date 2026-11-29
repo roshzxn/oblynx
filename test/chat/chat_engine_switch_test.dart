@@ -16,7 +16,6 @@ import 'package:obs_blade/utils/pro_purchase_service.dart';
 import 'package:obs_blade/views/dashboard/widgets/obs_widgets/stream_chat/chat_username_bar.dart/chat_engine_switch.dart';
 
 import '../persistence/support/hive_test_harness.dart';
-import '../pro/support/fake_pro_purchase_gateway.dart';
 
 /// Fixed-width host: the switch sizes `double.infinity` inside the bar's
 /// right column, so it needs a bounded width in isolation.
@@ -49,9 +48,7 @@ void main() {
     await settingsBox().put(SettingsKeys.BoughtPro.name, true);
     await settingsBox().put(SettingsKeys.ProColdStartRestoreDone.name, true);
 
-    proStore = ProStore(
-      service: ProPurchaseService(gateway: FakeProPurchaseGateway()),
-    )..init();
+    proStore = ProStore()..init();
     GetIt.instance.registerSingleton<ProStore>(proStore);
   });
 

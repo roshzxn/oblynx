@@ -5,9 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 /// every app version, so there is no bundled copy that can drift from it.
 /// Both stores only require the privacy policy to be linked from the app.
 final Uri kPrivacyPolicyUri = Uri.parse(
-  'https://github.com/oblynx/oblynx#privacy',
+  'https://github.com/roshzxn/oblynx#privacy',
 );
-final Uri kImprintUri = Uri.parse('https://github.com/oblynx/oblynx#license');
+final Uri kImprintUri = Uri.parse('https://github.com/roshzxn/oblynx#license');
 
 /// Apple's standard EULA (the app ships no custom terms document)
 final Uri kTermsUri = Uri.parse(
