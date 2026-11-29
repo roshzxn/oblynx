@@ -130,22 +130,22 @@ flutter_icons:
   ios: true
   remove_alpha_ios: true
   image_path: "assets/icons/app/app_logo.png"
-  adaptive_icon_background: "#141C24"
+  adaptive_icon_background: "#000001"
   adaptive_icon_foreground: "assets/icons/app/app_logo_adaptive.png"
 
 flutter_native_splash:
   image: assets/icons/app/splash.png
-  color: "#101823"
-  color_dark: "#101823"
+  color: "#000001"
+  color_dark: "#000001"
 
   # Android 12+ scales this into a 240dp slot and masks it to a 160dp
   # circle - it needs its own 960px canvas with the mark inside the inner
   # 640px (the edge-to-edge splash.png got cropped into a "morphed O")
   android_12:
     image: assets/icons/app/splash_android12.png
-    icon_background_color: "#101823"
+    icon_background_color: "#000001"
     image_dark: assets/icons/app/splash_android12.png
-    icon_background_color_dark: "#101823"
+    icon_background_color_dark: "#000001"
 
 flutter:
   uses-material-design: true
