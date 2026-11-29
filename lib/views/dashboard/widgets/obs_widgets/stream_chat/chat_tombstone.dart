@@ -18,7 +18,6 @@ class ChatTombstoneInfo {
   const ChatTombstoneInfo.timedOut(Duration this.timeoutDuration)
     : kind = ChatTombstoneKind.timedOut;
 
-  const ChatTombstoneInfo._(this.kind, this.timeoutDuration);
 }
 
 /// Compact duration for timeout markers (`30s`, `10m`, `1h`, `1d`).

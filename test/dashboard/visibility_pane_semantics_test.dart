@@ -88,7 +88,7 @@ void main() {
     final pane = tester
         .widgetList<Semantics>(find.byType(Semantics))
         .where(
-          (widget) => widget.properties.label == 'Camera, visible in OBS Blade',
+          (widget) => widget.properties.label == 'Camera, visible in Oblynx',
         );
     expect(pane, hasLength(1));
     expect(pane.single.properties.hint, 'Hides it from the dashboard');

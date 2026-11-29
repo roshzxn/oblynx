@@ -12,7 +12,6 @@ import 'package:obs_blade/stores/pro_store.dart';
 import 'package:obs_blade/types/enums/hive_keys.dart';
 import 'package:obs_blade/types/enums/settings_keys.dart';
 import 'package:obs_blade/utils/build_flavor.dart';
-import 'package:obs_blade/utils/pro_purchase_service.dart';
 import 'package:obs_blade/views/chat/chat_view.dart';
 import 'package:obs_blade/views/settings/faq/faq.dart';
 import 'package:obs_blade/views/settings/settings.dart';
@@ -107,7 +106,7 @@ void main() {
     expect(find.text('Activity'), findsNothing);
     expect(find.text('Native'), findsNothing);
     expect(find.text('Explore Pro'), findsNothing);
-    expect(find.textContaining('OBS Blade Pro'), findsNothing);
+    expect(find.textContaining('Oblynx Pro'), findsNothing);
 
     /// The type picker offers the WebView platforms, no Combined
     await tester.tap(find.byType(DropdownButton<ChatType>));
@@ -134,7 +133,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Tip Jar'), findsOneWidget);
-    expect(find.text('OBS Blade Pro'), findsNothing);
+    expect(find.text('Oblynx Pro'), findsNothing);
     expect(find.text('Custom Theme'), findsNothing);
     expect(find.text('True Dark Mode'), findsOneWidget);
   }, skip: skip);
@@ -150,7 +149,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.textContaining('OBS Blade Pro'), findsNothing);
+    expect(find.textContaining('Oblynx Pro'), findsNothing);
     expect(find.textContaining('(Pro)'), findsNothing);
     expect(find.textContaining('Two ways to show it'), findsNothing);
     expect(

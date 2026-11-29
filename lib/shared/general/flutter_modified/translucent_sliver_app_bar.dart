@@ -10,8 +10,6 @@ import '../../design/glass_bar.dart';
 typedef _FlexibleConfigBuilder =
     _ScrollUnderFlexibleConfig Function(BuildContext);
 
-const double _kLeadingWidth =
-    kToolbarHeight; // So the leading button is square.
 const double _kMaxTitleTextScaleFactor =
     1.34; // TODO(perc): Add link to Material spec when available, https://github.com/flutter/flutter/issues/58769.
 
@@ -635,49 +633,6 @@ class _TransculentSliverAppBarState extends State<TransculentSliverAppBar>
   }
 }
 
-// Layout the AppBar's title with unconstrained height, vertically
-// center it within its (NavigationToolbar) parent, and allow the
-// parent to constrain the title's actual height.
-class _AppBarTitleBox extends SingleChildRenderObjectWidget {
-  const _AppBarTitleBox({required Widget super.child});
-
-  @override
-  _RenderAppBarTitleBox createRenderObject(BuildContext context) {
-    return _RenderAppBarTitleBox(textDirection: Directionality.of(context));
-  }
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderAppBarTitleBox renderObject,
-  ) {
-    renderObject.textDirection = Directionality.of(context);
-  }
-}
-
-class _RenderAppBarTitleBox extends RenderAligningShiftedBox {
-  _RenderAppBarTitleBox({super.textDirection})
-    : super(alignment: Alignment.center);
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) {
-    final BoxConstraints innerConstraints = constraints.copyWith(
-      maxHeight: double.infinity,
-    );
-    final Size childSize = child!.getDryLayout(innerConstraints);
-    return constraints.constrain(childSize);
-  }
-
-  @override
-  void performLayout() {
-    final BoxConstraints innerConstraints = constraints.copyWith(
-      maxHeight: double.infinity,
-    );
-    child!.layout(innerConstraints, parentUsesSize: true);
-    size = constraints.constrain(child!.size);
-    alignChild();
-  }
-}
 
 class _ScrollUnderFlexibleSpace extends StatelessWidget {
   const _ScrollUnderFlexibleSpace({

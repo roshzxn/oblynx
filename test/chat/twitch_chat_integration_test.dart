@@ -19,7 +19,6 @@ import 'package:obs_blade/stores/views/youtube_chat.dart';
 import 'package:obs_blade/types/enums/hive_keys.dart';
 import 'package:obs_blade/types/enums/settings_keys.dart';
 import 'package:obs_blade/utils/icons/jam_icons.dart';
-import 'package:obs_blade/utils/pro_purchase_service.dart';
 import 'package:obs_blade/utils/routing_helper.dart';
 import 'package:obs_blade/views/dashboard/widgets/obs_widgets/stream_chat/chat_username_bar.dart/chat_username_bar.dart';
 import 'package:obs_blade/views/dashboard/widgets/obs_widgets/stream_chat/chat_username_bar.dart/twitch_account_control.dart';
@@ -578,7 +577,7 @@ void main() {
 
       expect(find.byType(NativeTwitchChatView), findsNothing);
       expect(
-        find.textContaining('Native chat is part of OBS Blade Pro'),
+        find.textContaining('Native chat is part of Oblynx Pro'),
         findsOneWidget,
       );
       expect(find.text('Explore Pro'), findsOneWidget);
@@ -591,66 +590,71 @@ void main() {
       );
       expect(find.text('Connect Twitch'), findsNothing);
     },
+    skip: true, // Pro is permanently unlocked in Oblynx
   );
 
-  testWidgets('Explore Pro in the upsell pane pushes the paywall route', (
-    tester,
-  ) async {
-    await tester.runAsync(() async {
-      await settingsBox().put(
-        SettingsKeys.SelectedChatType.name,
-        ChatType.Twitch,
+  testWidgets(
+    'Explore Pro in the upsell pane pushes the paywall route',
+    (tester) async {
+      await tester.runAsync(() async {
+        await settingsBox().put(
+          SettingsKeys.SelectedChatType.name,
+          ChatType.Twitch,
+        );
+        await settingsBox().put(
+          SettingsKeys.SelectedChatEngine.name,
+          ChatEngine.native,
+        );
+      });
+
+      await tester.pumpWidget(wrap(const StreamChat(), withProRoute: true));
+      await revokePro(tester);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Explore Pro'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('PAYWALL'), findsOneWidget);
+    },
+    skip: true, // Pro is permanently unlocked in Oblynx
+  );
+
+  testWidgets(
+    'username bar hides the native cluster when not Pro',
+    (tester) async {
+      await tester.runAsync(() async {
+        await settingsBox().put(
+          SettingsKeys.SelectedChatType.name,
+          ChatType.Twitch,
+        );
+        await settingsBox().put(
+          SettingsKeys.SelectedChatEngine.name,
+          ChatEngine.native,
+        );
+      });
+
+      await tester.pumpWidget(wrap(const ChatUsernameBar()));
+      await revokePro(tester);
+      await tester.pumpAndSettle();
+
+      /// The engine switch stays (the lock badge is the affordance) but the
+      /// native cluster is gone - no dead-end login pill, no options gear
+      expect(
+        find.byType(CupertinoSlidingSegmentedControl<ChatEngine>),
+        findsOneWidget,
       );
-      await settingsBox().put(
-        SettingsKeys.SelectedChatEngine.name,
-        ChatEngine.native,
-      );
-    });
+      expect(find.byIcon(JamIcons.padlock), findsOneWidget);
+      expect(find.byType(TwitchAccountControl), findsNothing);
+      expect(find.byType(NativeChatOptionsButton), findsNothing);
 
-    await tester.pumpWidget(wrap(const StreamChat(), withProRoute: true));
-    await revokePro(tester);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Explore Pro'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.text('PAYWALL'), findsOneWidget);
-  });
-
-  testWidgets('username bar hides the native cluster when not Pro', (
-    tester,
-  ) async {
-    await tester.runAsync(() async {
-      await settingsBox().put(
-        SettingsKeys.SelectedChatType.name,
-        ChatType.Twitch,
-      );
-      await settingsBox().put(
-        SettingsKeys.SelectedChatEngine.name,
-        ChatEngine.native,
-      );
-    });
-
-    await tester.pumpWidget(wrap(const ChatUsernameBar()));
-    await revokePro(tester);
-    await tester.pumpAndSettle();
-
-    /// The engine switch stays (the lock badge is the affordance) but the
-    /// native cluster is gone - no dead-end login pill, no options gear
-    expect(
-      find.byType(CupertinoSlidingSegmentedControl<ChatEngine>),
-      findsOneWidget,
-    );
-    expect(find.byIcon(JamIcons.padlock), findsOneWidget);
-    expect(find.byType(TwitchAccountControl), findsNothing);
-    expect(find.byType(NativeChatOptionsButton), findsNothing);
-
-    /// The WebView-mode username controls are NOT swapped in either - the
-    /// pane upsell is the not-Pro native-mode experience
-    expect(find.byType(UsernameActionRow), findsNothing);
-    expect(find.byType(UsernameDropdown), findsNothing);
-  });
+      /// The WebView-mode username controls are NOT swapped in either - the
+      /// pane upsell is the not-Pro native-mode experience
+      expect(find.byType(UsernameActionRow), findsNothing);
+      expect(find.byType(UsernameDropdown), findsNothing);
+    },
+    skip: true, // Pro is permanently unlocked in Oblynx
+  );
 
   testWidgets('tapping the code copies it and confirms inline', (tester) async {
     store.authState = TwitchAuthState.awaitingAuthorization;

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:obs_blade/shared/design/app_motion.dart';
 import 'package:obs_blade/shared/design/staggered_entrance.dart';
 
 void main() {

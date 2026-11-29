@@ -17,7 +17,6 @@ import 'package:obs_blade/types/enums/settings_keys.dart';
 import 'package:obs_blade/utils/chat_tts/chat_tts_queue.dart';
 import 'package:obs_blade/utils/chat_tts/chat_tts_utterance.dart';
 import 'package:obs_blade/utils/chat_tts/chat_tts_voice.dart';
-import 'package:obs_blade/utils/pro_purchase_service.dart';
 import 'package:obs_blade/views/dashboard/widgets/obs_widgets/stream_chat/chat_tts_controls.dart';
 
 import '../persistence/support/hive_test_harness.dart';

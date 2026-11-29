@@ -5,15 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:obs_blade/models/scene_customization.dart';
-import 'package:obs_blade/shared/design/design.dart';
 import 'package:obs_blade/stores/shared/network.dart';
 import 'package:obs_blade/stores/views/dashboard.dart';
 import 'package:obs_blade/stores/views/scene_thumbnail_service.dart';
-import 'package:obs_blade/types/classes/api/scene.dart';
 import 'package:obs_blade/types/enums/hive_keys.dart';
 import 'package:obs_blade/types/enums/settings_keys.dart';
 import 'package:obs_blade/utils/scene_customization_helper.dart';
-import 'package:obs_blade/views/dashboard/widgets/dashboard_content/scene_buttons/stream_deck_scene_button.dart';
 
 import '../persistence/support/hive_test_harness.dart';
 

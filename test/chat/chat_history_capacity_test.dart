@@ -224,7 +224,7 @@ void main() {
           final line = StringBuffer(label.padRight(24));
           for (final n in sizes) {
             for (var i = prevN; i < n; i++) {
-              retained!.add(make(i));
+              retained.add(make(i));
             }
             final rss = _rss();
             final perMsg = (rss - prevRss) / (n - prevN);
@@ -237,7 +237,7 @@ void main() {
           }
           out.writeln(line);
           // Keep alive past the measurement, then release.
-          if (retained!.length == -1) print(retained.length);
+          if (retained.length == -1) print(retained.length);
           retained = null;
           _gcChurn();
         }

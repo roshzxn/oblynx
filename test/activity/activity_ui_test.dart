@@ -14,7 +14,6 @@ import 'package:obs_blade/types/enums/hive_keys.dart';
 import 'package:obs_blade/types/enums/settings_keys.dart';
 import 'package:obs_blade/utils/activity/activity_persistence.dart';
 import 'package:obs_blade/utils/kick/kick_events_relay_client.dart';
-import 'package:obs_blade/utils/pro_purchase_service.dart';
 import 'package:obs_blade/views/chat/chat_view.dart';
 import 'package:obs_blade/views/chat/widgets/activity/activity_entry_points.dart';
 import 'package:obs_blade/views/chat/widgets/activity/activity_feed.dart';

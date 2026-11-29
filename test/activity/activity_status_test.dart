@@ -16,7 +16,6 @@ import 'package:obs_blade/utils/activity/activity_persistence.dart';
 import 'package:obs_blade/utils/activity/activity_status.dart';
 import 'package:obs_blade/utils/activity/youtube_own_activity_poller.dart';
 import 'package:obs_blade/utils/kick/kick_events_relay_client.dart';
-import 'package:obs_blade/utils/pro_purchase_service.dart';
 import 'package:obs_blade/views/chat/widgets/activity/activity_feed.dart';
 
 import '../persistence/support/hive_test_harness.dart';

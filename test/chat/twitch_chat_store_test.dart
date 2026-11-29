@@ -1718,8 +1718,6 @@ void main() {
     late void Function(ChatClearUserMessagesEvent) emitPurge;
     late void Function(ChatClearEvent) emitClear;
     late void Function(ChannelModerateEvent) emitModerate;
-    late void Function(AutoModMessageHoldEvent) emitAutoModHold;
-    late void Function(AutoModMessageUpdateEvent) emitAutoModUpdate;
 
     /// A fresh store whose factory captures the lifecycle callbacks the
     /// store hands to its EventSub service (chatConnectedAt-group pattern).
@@ -1743,8 +1741,6 @@ void main() {
               emitPurge = onClearUserMessages;
               emitClear = onChatClear;
               emitModerate = onChannelModerate;
-              emitAutoModHold = onAutoModMessageHold;
-              emitAutoModUpdate = onAutoModMessageUpdate;
               return eventSubService;
             },
         badgeStoreResolver: () => badgeStore,

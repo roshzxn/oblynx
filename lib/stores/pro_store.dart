@@ -102,52 +102,6 @@ abstract class _ProStore with Store {
     this._planSubscription?.cancel();
   }
 
-  /// RevenueCat path: configure the SDK, then fetch + subscribe the
-  /// entitlement, mirroring every result into the `BoughtPro` flag so
-  /// [isPro] (and the offline/fast-boot state) rides one mechanism on
-  /// both paths. RC's CustomerInfo is the truth — the mirror never
-  /// outranks a fetch/update.
-  Future<void> _initRevenueCat() async {
-    try {
-      await this._service.init();
-      await this._mirrorEntitlement();
-      await this.refreshPlan();
-      this._planSubscription = this._service.proPlanStream.listen(
-        (ProPlanState plan) => runInAction(() => this.plan = plan),
-      );
-      this._entitlementSubscription = this._service.proEntitlementStream.listen(
-        (bool active) {
-          Hive.box<dynamic>(
-            HiveKeys.Settings.name,
-          ).put(SettingsKeys.BoughtPro.name, active);
-        },
-      );
-    } catch (e) {
-      GeneralHelper.advLog(
-        'RevenueCat pro init failed - $e',
-        includeInLogs: true,
-        level: LogLevel.Error,
-      );
-    }
-  }
-
-  Future<void> _mirrorEntitlement() async {
-    try {
-      final bool? active = await this._service.fetchProEntitlement();
-      if (active == null) return;
-      await Hive.box<dynamic>(
-        HiveKeys.Settings.name,
-      ).put(SettingsKeys.BoughtPro.name, active);
-    } catch (e) {
-      /// Offline before RC's cache warmed, SDK error mid-session — keep
-      /// the last mirrored state, the next update retries.
-      GeneralHelper.advLog(
-        'RevenueCat entitlement fetch failed - $e',
-        includeInLogs: true,
-        level: LogLevel.Error,
-      );
-    }
-  }
 
   /// Re-reads the plan (RevenueCat path). Failures keep the last known
   /// plan - it only decides which switches the Pro page offers. [fresh]
@@ -167,41 +121,6 @@ abstract class _ProStore with Store {
     }
   }
 
-  /// LEGACY path only (RevenueCat recovers reinstalls itself).
-  ///
-  /// Reinstall recovery: `queryPastPurchases` was removed in
-  /// in_app_purchase 3.3.0, so the only way to pick up past purchases on a
-  /// fresh install is one guarded `restorePurchases()` per install. The
-  /// restored events arrive on the purchase stream and set `BoughtPro`
-  /// silently (no dialog — that's reserved for the explicit restore).
-  Future<void> _coldStartRestore() async {
-    Box<dynamic> settingsBox = Hive.box<dynamic>(HiveKeys.Settings.name);
-    if (settingsBox.get(
-      SettingsKeys.ProColdStartRestoreDone.name,
-      defaultValue: false,
-    )) {
-      return;
-    }
-
-    try {
-      /// Don't burn the one shot while the store is unreachable (desktop,
-      /// no network) — the next launch retries.
-      if (!await this._service.isStoreAvailable()) return;
-
-      await this._service.restore();
-
-      /// Mark the shot spent only AFTER a successful restore — a transient
-      /// restore error must not burn the once-per-install recovery this
-      /// exists for; the next launch retries.
-      await settingsBox.put(SettingsKeys.ProColdStartRestoreDone.name, true);
-    } catch (e) {
-      GeneralHelper.advLog(
-        'Pro cold-start restore failed - $e',
-        includeInLogs: true,
-        level: LogLevel.Error,
-      );
-    }
-  }
 
   @action
   Future<void> loadProducts() async {
