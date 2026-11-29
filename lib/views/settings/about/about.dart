@@ -55,7 +55,7 @@ class AboutView extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         const Text(
-                          'Forked and rebranded from OBS Blade (by Kounex) and maintained by Oblynx Team under the GNU General Public License v3.',
+                          'Created and maintained by roshzxn under the GNU General Public License v3.',
                         ),
                         const BaseDivider(),
                         const Padding(

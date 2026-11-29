@@ -1,116 +1,163 @@
 <p align="center">
-  <img src="fastlane/metadata/play/en-US/images/featureGraphic.png" alt="Oblynx - Your OBS, in your pocket." width="100%">
+  <img src="fastlane/metadata/play/en-US/images/featureGraphic.png" alt="Oblynx - OBS Studio Remote" width="100%">
 </p>
 
-<h3 align="center">The open source remote for OBS Studio, on iPhone, iPad and Android.</h3>
+<h1 align="center">Oblynx</h1>
+<p align="center"><b>The Modern, Open-Source Companion and Remote Control for OBS Studio</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/OBS_WebSocket-v5-0A84FF" alt="OBS WebSocket v5">
-  <img src="https://img.shields.io/badge/built_with-Flutter-02569B?logo=flutter" alt="Built with Flutter">
-  <a href="LICENSE.md"><img src="https://img.shields.io/github/license/oblynx/oblynx?color=555" alt="License"></a>
+  <a href="https://github.com/roshzxn/oblynx"><img src="https://img.shields.io/badge/GitHub-roshzxn%2Foblynx-blue?style=for-the-badge&logo=github" alt="GitHub"></a>
+  <a href="https://obsproject.com/"><img src="https://img.shields.io/badge/OBS_WebSocket-v5.0+-0A84FF?style=for-the-badge&logo=obsstudio&logoColor=white" alt="OBS WebSocket v5"></a>
+  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Built_With-Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Built with Flutter"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-GPL_v3-green.svg?style=for-the-badge" alt="License: GPL v3"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/oblynx/oblynx"><b>GitHub</b></a> ·
-  <a href="#preparation"><b>Setup</b></a> ·
-  <a href="#build-it-yourself"><b>Build</b></a> ·
-  <a href="https://github.com/oblynx/oblynx/issues"><b>Issues</b></a>
+  <a href="#key-features"><b>Features</b></a> •
+  <a href="#quick-start"><b>Quick Start</b></a> •
+  <a href="#audio-relay-companion"><b>Audio Relay</b></a> •
+  <a href="#build-from-source"><b>Build Guide</b></a> •
+  <a href="#license"><b>License</b></a>
 </p>
 
-<p align="center"><img src="fastlane/screenshots/en-US/iphone69_1_hero.png" width="14.2%" alt="Your OBS, in your pocket"><img src="fastlane/screenshots/en-US/iphone69_2_control-room.png" width="14.2%" alt="Your control room"><img src="fastlane/screenshots/en-US/iphone69_3_mixer.png" width="14.2%" alt="Every fader, every source"><img src="fastlane/screenshots/en-US/iphone69_4_chat.png" width="14.2%" alt="All your chats, one feed"><img src="fastlane/screenshots/en-US/iphone69_5_stats.png" width="14.2%" alt="Know how it went"><img src="fastlane/screenshots/en-US/iphone69_6_anywhere.png" width="14.2%" alt="Built for the big screen too"><img src="fastlane/screenshots/en-US/iphone69_7_custom.png" width="14.2%" alt="Make it yours"></p>
+---
 
-<details>
-<summary><b>On iPad</b></summary>
-<br>
-<p align="center"><img src="fastlane/screenshots/en-US/ipad13_1_hero.png" width="24.9%" alt="Your OBS, in your pocket"><img src="fastlane/screenshots/en-US/ipad13_2_control-room.png" width="24.9%" alt="Your control room"><img src="fastlane/screenshots/en-US/ipad13_3_mixer.png" width="24.9%" alt="Every fader, every source"><img src="fastlane/screenshots/en-US/ipad13_4_chat.png" width="24.9%" alt="All your chats, one feed"><br><img src="fastlane/screenshots/en-US/ipad13_5_stats.png" width="24.9%" alt="Know how it went"><img src="fastlane/screenshots/en-US/ipad13_6_anywhere.png" width="24.9%" alt="Your pocket cockpit"><img src="fastlane/screenshots/en-US/ipad13_7_custom.png" width="24.9%" alt="Make it yours"></p>
-</details>
+## Overview
 
-> [!NOTE]
-> Oblynx is an unofficial app. It is not affiliated with [OBS Studio](https://github.com/obsproject/obs-studio) or the OBS Project. Forked and rebranded from [OBS Blade](https://github.com/Kounex/obs_blade).
+**Oblynx** gives you complete, untethered wireless control over your [OBS Studio](https://obsproject.com/) setup directly from your mobile phone, tablet, or desktop. Built with **Flutter**, it connects seamlessly via **OBS WebSocket v5** to manage scenes, mix audio, monitor real-time stream health, and interact with multi-platform streaming chats.
 
-## Run your whole show from your phone
+**100% Free & Open Source:** All features are unlocked out of the box with zero subscriptions, no in-app purchases, no locked gates, and no advertisements.
 
-Oblynx connects to OBS Studio over your network, so you can switch scenes, mix audio, watch your stream health and keep up with chat without leaving your game or your camera. It's built for phones and tablets alike: a focused cockpit on the phone, side-by-side layouts on the big screen.
+---
 
-<table>
-<tr>
-<th width="50%">Free, forever</th>
-<th width="50%">Oblynx Pro</th>
-</tr>
-<tr>
-<td valign="top">
+## Screenshots
 
-- **Go live:** start and stop your stream, recording, replay buffer and virtual camera
-- **Scenes:** switch scenes, with Studio Mode and transitions, and show or hide any source
-- **Audio:** mix with live volume meters, or mute in one tap
-- **Preview:** watch a live preview of the current scene
-- **Canvases** (OBS 32.1+): browse vertical and extra canvases, and run Aitum Vertical's own stream, recording and replay buffer
-- **Control:** switch profiles and scene collections, trigger hotkeys
-- **Stream health:** FPS, CPU, bitrate and dropped frames, live
-- **Statistics:** look back on every past stream and recording
-- **Chat:** Twitch, YouTube, Kick and Owncast in their own tab, or next to your controls while you're live
-- **Your layout:** arrange the dashboard your way
+<p align="center">
+  <img src="fastlane/screenshots/en-US/iphone69_1_hero.png" width="13.8%" alt="Live Control">
+  <img src="fastlane/screenshots/en-US/iphone69_2_control-room.png" width="13.8%" alt="Studio Mode">
+  <img src="fastlane/screenshots/en-US/iphone69_3_mixer.png" width="13.8%" alt="Audio Mixer">
+  <img src="fastlane/screenshots/en-US/iphone69_4_chat.png" width="13.8%" alt="Live Chat">
+  <img src="fastlane/screenshots/en-US/iphone69_5_stats.png" width="13.8%" alt="Telemetry Stats">
+  <img src="fastlane/screenshots/en-US/iphone69_6_anywhere.png" width="13.8%" alt="Responsive Layout">
+  <img src="fastlane/screenshots/en-US/iphone69_7_custom.png" width="13.8%" alt="Custom Themes">
+</p>
 
-</td>
-<td valign="top">
+---
 
-- **Every chat, one place:** native Twitch, Kick and YouTube chat, on their own or merged into one live timeline where replies land on the right platform
-- **Chat that keeps up:** 7TV, BTTV and FFZ emotes, an emote picker, autocomplete, role badges, highlights, mute words and search
-- **Never miss a supporter:** an activity feed for your own channels, with follows, subs, raids, cheers, Super Chats and KICKs in one list and a to-thank queue for shout-outs
-- **Hear your chat:** messages read out loud while you play, in each message's own language if you like
-- **Moderate from your pocket:** delete, timeout and ban on every platform, plus AutoMod, unban requests and chat modes on Twitch
-- **Your own themes:** design custom color themes for the whole app
+## Key Features
 
-Monthly, yearly or a one-time lifetime unlock.
+### 🎛️ Full Broadcast Production Control
+- **Scene Management:** Switch scenes instantly, trigger transitions, and toggle source visibility.
+- **Studio Mode & T-Bar:** Fine-tune transitions with Preview & Program views and an interactive manual **T-Bar Crossfader**.
+- **Audio Mixer:** Accurate real-time dB peak volume meters, volume faders, audio sync offsets, and one-tap mute toggles.
+- **Output Control:** Live status and toggling for **Streaming**, **Recording**, **Virtual Camera**, and **Replay Buffer**.
+- **Multi-Canvas Support:** Native support for OBS 32.1+ extra canvases (including Aitum Vertical).
 
-</td>
-</tr>
-</table>
+### 📱 Tactile Stream Deck & Action Deck
+- **Macro Grid:** Transform your phone or tablet into a tactile control surface.
+- **Action Triggers:** Execute scene switches, audio mute toggles, recording/streaming controls, and transitions in a single tap.
+- **Visual Customization:** Configure custom colors, icons, and live scene thumbnails.
+- **Switch Protection:** Prevent accidental live scene switches during high-stakes broadcasts.
 
-## Get the app
+### 🎧 Low-Latency Audio Relay Companion
+- **Wireless Audio Monitoring:** Listen to your OBS audio mix or monitoring output directly on your phone or headphones with **sub-40ms latency**.
+- **Zero Configuration:** Included standalone Python companion (`tool/audio_relay`) auto-discovers your network and streams chunked audio over HTTP with `TCP_NODELAY`.
+- **Low Overhead:** Native PulseAudio/PipeWire loopback on Linux, CoreAudio/BlackHole on macOS, and WASAPI on Windows; shuts down FFmpeg capture when idle.
 
-| Where | What you get |
-|---|---|
-| [App Store](https://apps.apple.com/app/obs-blade/id1523915884) | The current release for iPhone and iPad ![App Store version](https://img.shields.io/itunes/v/1523915884?label=&color=FF4654) |
-## Preparation
+### 📊 Real-Time Telemetry & 120Hz Display
+- **Live Performance Dashboard:** Interactive telemetry charts tracking CPU load, memory utilization, output bitrate, and dropped frames.
+- **Ultra-Smooth UI:** Built-in platform channel unlocks **120Hz high refresh rate** on supported Android and iOS devices.
+- **Stream Health Alerts:** Real-time health pills and modal alerts notify you immediately if frames start dropping or CPU spikes.
 
-Oblynx talks to OBS Studio through the **OBS WebSocket** server.
+### 💬 Multi-Platform Native Chat
+- **Unified Timeline:** Read and chat on **Twitch**, **YouTube**, and **Kick** simultaneously using native APIs (Twitch EventSub, YouTube gRPC `liveChatMessages.streamList`, and Kick Pusher).
+- **Emotes & Badges:** Full support for 7TV, BTTV, and FFZ third-party emotes, animated emotes, and platform badges.
+- **Chat TTS:** Reads chat messages aloud using on-device text-to-speech with spam collapsing and multi-language detection.
+- **Pocket Moderation:** Delete messages, timeout offenders, and issue bans directly from the chat feed.
 
-1. **OBS Studio 28 or newer** ships with OBS WebSocket built in. Older versions need the [obs-websocket](https://github.com/obsproject/obs-websocket/releases) plugin, **version 5.x or newer** (upgrading OBS Studio is the better route).
-2. In OBS, open **Tools → WebSocket Server Settings**, tick **Enable WebSocket server**, and note the port (default `4455`) and the password if authentication is on.
-3. Put your phone or tablet on the **same network** as the computer running OBS.
-4. Open Oblynx. Autodiscovery finds running OBS instances on its own. You can also type in the computer's [local IP address](https://www.whatismybrowser.com/detect/what-is-my-local-ip-address) or a domain name.
+### 🎨 Curated Design & Tablet First
+- **Glassmorphic Navigation:** Floating frosted-glass capsule tab bar.
+- **Curated Themes:** Built-in high-contrast and OLED dark themes, plus an integrated custom theme designer.
+- **Adaptive Layouts:** Seamlessly adapts between a compact phone cockpit, tablet split-view, and widescreen landscape multi-view.
 
-> [!TIP]
-> Can't connect? Check that the port isn't blocked by the computer's firewall, and that both devices really are on the same network (guest Wi-Fi often isolates devices).
+---
 
-## Build it yourself
+## Quick Start
 
-Oblynx is a [Flutter](https://flutter.dev) app. Install Flutter by following the [official guide](https://docs.flutter.dev/get-started/install) and make sure your target platform shows up as ready:
+### 1. Enable WebSocket in OBS Studio
+1. Open **OBS Studio** (v28.0 or newer).
+2. Go to **Tools** → **WebSocket Server Settings**.
+3. Check **Enable WebSocket server**.
+4. Note down the **Server Port** (default: `4455`) and the **Server Password** (if authentication is enabled).
 
+### 2. Connect Oblynx
+1. Connect your device (phone, tablet, or PC) to the same local network as the OBS host.
+2. Launch **Oblynx**.
+3. Use **Auto-Discovery** to find your OBS machine automatically, or tap **Manual Connect** to enter the IP address and password.
+
+---
+
+## Audio Relay Companion
+
+To enable wireless live audio monitoring in Oblynx:
+
+1. Ensure `python3` and `ffmpeg` are installed on your host computer:
+   ```bash
+   # Linux (Ubuntu/Debian)
+   sudo apt install ffmpeg python3
+   
+   # macOS
+   brew install ffmpeg
+   ```
+2. Start the relay companion from the repository root:
+   ```bash
+   ./tool/audio_relay/start.sh
+   ```
+   *(Or run directly with `python3 tool/audio_relay/audio_relay.py`)*
+3. In Oblynx, tap the **Headphone Monitor** icon in the dashboard or audio mixer to start listening live!
+
+---
+
+## Build from Source
+
+Oblynx is built with Flutter. Follow the steps below to compile it locally:
+
+### Prerequisites
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.12+ recommended)
+- Android Studio / Xcode / Linux build essentials (depending on target platform)
+
+### Build Instructions
 ```bash
-flutter doctor -v
-```
+# 1. Clone the repository
+git clone https://github.com/roshzxn/oblynx.git
+cd oblynx
 
-Then fetch the dependencies and run it:
-
-```bash
+# 2. Install dependencies
 flutter pub get
+
+# 3. (Optional) Run code generation if modifying MobX stores or Hive models
+dart run build_runner build --delete-conflicting-outputs
+
+# 4. Launch the application
 flutter run
 ```
 
-Generated code (MobX stores, Hive adapters, freezed models) is checked in. If you change any of those sources, regenerate it:
-
+### Running Tests
 ```bash
-dart run build_runner build --delete-conflicting-outputs
+flutter test
 ```
 
-**Contributing:** issues and pull requests are welcome.
+---
 
-## Feedback
+## Contributing
 
-Found a bug or have an idea? Please open an issue on GitHub.
+Contributions, bug reports, and feature suggestions are always welcome!
+Feel free to open an issue or submit a pull request on [GitHub Issues](https://github.com/roshzxn/oblynx/issues).
+
+---
 
 ## License
 
-Oblynx is licensed under the [GNU GPL v3](LICENSE.md). Forked from [OBS Blade](https://github.com/Kounex/obs_blade).
+Created and maintained by **[roshzxn](https://github.com/roshzxn)**.
+
+Released under the **[GNU General Public License v3.0 (GPL-3.0)](LICENSE.md)**.

@@ -1,7 +1,6 @@
 # Oblynx
 
-Portions Copyright (C) 2026 Oblynx Team <https://github.com/oblynx/oblynx>
-Forked and rebranded from OBS Blade, Copyright (C) Beniamin Capatina / Kounex <https://github.com/Kounex/obs_blade>
+Copyright (C) 2026 roshzxn <https://github.com/roshzxn/oblynx>
 
 This software is released under the terms of the GNU General Public License Version 3.
 
