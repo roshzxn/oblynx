@@ -1,0 +1,193 @@
+# OBS protocol gotchas
+
+Facts about obs-websocket, OBS and plugins that are **not obvious from the
+protocol docs** and cost a debugging round each. Read before building an
+OBS-facing feature; add every new one you find (with the source location
+that proves it).
+
+The rule behind this file: **the docs say what a request is for, the
+source says what it does.** Before relying on a request or event, read its
+handler - `obsproject/obs-websocket` `src/requesthandler/`, `src/eventhandler/`,
+`src/utils/`; OBS frontend code in `obsproject/obs-studio` `frontend/`.
+A shallow clone into the scratchpad is enough (`git clone --depth 1`, or
+`--filter=blob:none --sparse` + `sparse-checkout set <dirs>` for
+obs-studio). Test fakes (`test/websocket/support/fake_obs_peer.dart`) must
+behave like that source, not like our assumptions - note the source
+location in a comment where the fake models a non-obvious behavior.
+
+## Canvases (OBS 32.1+, obs-websocket 5.7)
+
+- **Lookups by name are canvas-scoped.** `Request::AcquireSource` resolves
+  `sceneName` / `sourceName` inside the canvas given by `canvasUuid`, the
+  main canvas when absent (`src/requesthandler/rpc/Request.cpp`). A scene
+  or group of another canvas addressed by name *without* `canvasUuid`
+  fails - or silently hits a same-named main one. Prefer UUIDs; when only
+  a name exists (groups), send `canvasUuid` along.
+- **Names repeat across canvases.** Scene, group and source names are only
+  unique within a canvas. Key app state by UUID (`sceneUuid`,
+  `sourceUuid`, `canvasUuid`); events carry UUIDs (`sceneUuid` on scene
+  item events) - match on them.
+- **No event for a canvas' resolution change.** Only `CanvasCreated` /
+  `CanvasRemoved` / `CanvasNameChanged` exist. A plugin can change a
+  canvas' size at runtime (Aitum's dock) - re-read `GetCanvasList`
+  periodically while it matters, and on any hint (an Aitum event with a
+  different `width` / `height`).
+- **`GetCanvasList` includes plugin-internal canvases.** Filter
+  `canvasFlags.EPHEMERAL` (OBS' own settings do the same).
+- **Core has no live scene for non-main canvases** ("Canvases do not have
+  any concept of a program or preview scene"). Live switching only exists
+  through a plugin's vendor requests (Aitum Vertical).
+- **Scene created / removed events are main-canvas only;** enable / lock
+  item events fire for every canvas.
+- **OBS has no UI to create canvases** (checked 2026-10-01) - plugins do
+  (`obs_frontend_add_canvas`). In practice: Aitum Vertical only.
+
+## Enhanced Broadcasting / Twitch Dual Format
+
+- The main stream can send **one** extra canvas: profile `Stream1` /
+  `EnableMultitrackVideo` + `MultitrackExtraCanvas` (canvas UUID) - read
+  via `GetProfileParameter` (values are strings: `"true"`).
+- OBS only builds the multitrack output when the service offers it
+  (`multitrack_video_configuration_url` in the service settings, e.g.
+  Twitch) or for `rtmp_custom` (`frontend/utility/BasicOutputHandler.cpp`).
+- Settings changes send **no event** - re-read on profile switch and
+  stream start.
+
+## Aitum Vertical (vendor `aitum-vertical-canvas`)
+
+- Source: `Aitum/obs-vertical-canvas`, `vertical-canvas.cpp`
+  (`vendor_request_*`, `SendVendorEvent`).
+- Requests pick their canvas by `width` / `height` (0 = any) - stale
+  dimensions make them miss. `switch_scene` ignores the size (switches
+  every dock).
+- Every handler answers `success: true|false` - treat anything else as
+  failure. A missing vendor is an OBS rejection of `CallVendorRequest`.
+- **Known bug:** on a fresh install without a stored canvas the vendor
+  isn't registered until OBS restarts.
+- `status` reports streaming / recording / backtrack / virtual camera -
+  **not** a recording pause, and there are no pause events. A refused
+  pause / resume while recording means it already is that way.
+- `update_stream_key` / `update_stream_server` only overwrite an in-memory
+  setting at an output index that can't be listed, and answer success even
+  for an invalid index - not usable from the app.
+- Its canvas is always named `Aitum Vertical`, whatever the resolution
+  (portrait, 4:5, landscape up to 4K) - never assume "vertical" from the
+  name.
+
+## Scene transitions (verified OBS 32.2.2 / obs-websocket 5.7.4, 2026-10-06)
+
+Details + probe output: `superpowers/specs/2026-10-06-preview-transitions-design.md`.
+
+- **`CurrentProgramSceneChanged` fires at the END of an animated
+  transition**, not its start: OBS emits `SCENE_CHANGED` from
+  `TransitionStopped` on `transition_video_stop`
+  (`frontend/widgets/OBSBasic_Transitions.cpp`). A 1000 ms swipe: Started
+  +3 ms, VideoEnded + CurrentProgramSceneChanged +1016 ms, Ended +1032 ms.
+  Only a forced switch emits it right away.
+- **`GetCurrentProgramScene` at `SceneTransitionStarted` already returns
+  the incoming scene** (`obs_frontend_get_current_scene`). The dashboard
+  reads it there to follow switches made elsewhere at their start.
+- `SceneTransition*` events carry only `transitionName` / `transitionUuid`
+  - of the transition really running (per-scene overrides and quick
+  transitions included; obs-websocket hooks every transition's signals).
+- Transitions can't be created / removed over the websocket (no request;
+  obs-websocket#1226), and `GetSourceScreenshot` rejects them (inputs and
+  scenes only, `RequestHandler_Sources.cpp`) - a mid-transition frame
+  can't be fetched. A stinger's video is a private source of the
+  transition, never part of a scene screenshot.
+- `GetCurrentSceneTransition.transitionSettings` leaves defaults out
+  (`ObsDataToJson` without `includeDefault`); only the *current*
+  transition's settings are readable. Settings changes send no event.
+- **Studio mode T-bar**: a drag starts the transition (`SceneTransitionStarted`,
+  and the program read already names the target), but a drag released
+  near 0 cancels it - `OBSBasic::TBarReleased` only resets
+  `programScene`, **no `CurrentProgramSceneChanged`**
+  (`SceneTransitionEnded` does fire - live check). Never move program
+  state early in studio mode.
+- `GetSceneSceneTransitionOverride` answers `null` duration when the
+  scene's override has none - OBS then uses **300 ms**
+  (`GetOverrideTransitionDuration`).
+
+## Source colors (OBS 32+, verified against obs-studio / obs-websocket master, 2026-10-06)
+
+- The color from Sources dock -> right-click -> **Set Color** lives on the
+  **scene item's private settings** (per placement, group children
+  included): `color-preset` (int: 0 = none, 1 = custom, 2-9 = the 8
+  built-in presets) and `color` (string, custom color in Qt `HexArgb`
+  format `#AARRGGBB`, e.g. `#55FF0000`; may be empty / absent).
+- Read them via `GetSceneItemPrivateSettings`: request `sceneName` +
+  `sceneItemId`, response `sceneItemSettings` (arbitrary object). The
+  request is intentionally undocumented but stable, shipped in
+  obs-websocket **5.6.0** (`src/requesthandler/RequestHandler_SceneItems.cpp`).
+  For **group children** `sceneName` must be the parent group's **source
+  name** - the same rule the mutations follow. Gate on `availableRequests`:
+  older OBS doesn't offer it.
+- **No event fires when a color changes** - fetch alongside the scene-item
+  list reads and cache. The cache is session- / collection-scoped: clear
+  it on a new session and on a scene-collection switch (same-named scenes
+  of the new collection carry their own colors).
+- Presets render at **33% alpha**: 2 red (255,68,68), 3 yellow
+  (255,255,68), 4 green (68,255,68), 5 cyan (68,255,255), 6 blue
+  (68,68,255), 7 magenta (255,68,255), 8 dark grey (68,68,68), 9 white
+  (255,255,255). Preset 1 + a valid `#AARRGGBB` maps directly onto a
+  color (Qt HexArgb); preset 1 with an empty / missing `color` renders
+  **untinted** (OBS builds an empty stylesheet), as do unknown / missing
+  keys.
+- Live check (2026-10-11, OBS 32.2.2 / obs-websocket 5.7.4): a preset
+  item answers `{"color":"","color-preset":3}` - the empty `color` sits
+  next to a preset too; a group answers `{"collapsed":false}`, an
+  uncolored item `{}`. Read-only probes: `tool/obs_local/
+  source_colors_probe.dart` (raw answers) and
+  `source_colors_live_test.dart` (real DashboardStore vs OBS).
+
+## General
+
+- Responses of scoped requests (`NetworkHelper.makeScopedRequest`) never
+  reach `DashboardStore` - use them for anything that must not touch
+  program state.
+- `availableRequests` (GetVersion) is never cleared across reconnects -
+  reactions that should re-fire per session must also track the session.
+- obs-websocket v5 status fields differ from v4 (`outputActive`, not
+  `isReplayBufferActive`; `imageCompressionQuality`, not
+  `compressionQuality`) - check every DTO key against the generated
+  `docs/generated/protocol.md`.
+- Hotkeys (verified against obs-websocket master + obs-studio's
+  `instant-replay.lua`, 2026-10-17): `GetHotkeyList` returns the names of
+  **all** registered hotkeys, including frontend hotkeys of scripts
+  (`obs_hotkey_register_frontend`, e.g. `instant_replay.trigger`).
+  `TriggerHotkeyByName` without `contextName` fires the first hotkey of
+  that name as a press + release on the routed callback - script
+  callbacks that act on press only (`if not pressed then return`) run
+  once. So script actions work through the existing Hotkeys sheet; the
+  row title is only the part after the first dot (`trigger`), the full
+  name is the subtitle.
+
+## Platform event APIs (activity feed)
+
+Not OBS, but the same kind of trap - verified 2026-10-02, details in
+`superpowers/specs/2026-10-02-activity-feed-design.md`:
+
+- Twitch EventSub: a second subscription with the same type + condition
+  is a 409. The own channel's `channel.chat.notification` sub may only
+  exist while ANOTHER channel is viewed - delete it before switching
+  back. `channel.hype_train.*` v1 is deprecated (use v2), `channel.follow`
+  is v2 with a moderator condition.
+- Twitch `shared_chat_*` notices come from other channels of a shared
+  chat - never count them as the own channel's subs / raids.
+- Kick webhooks: one URL per app; app tokens can subscribe any channel
+  (no user scope). The public key at `api.kick.com/public/v1/public-key`
+  is NOT the one printed in KickDevDocs - fetch it. Failing deliveries
+  for a day unsubscribes the app from that event.
+- kounex.com runs Cloudflare Bot Fight Mode: anything a server must call
+  (webhooks) can't live there - use obs-blade.com.
+- Helix `streams` pages 20 by default (`first=100`), and its
+  `started_at` is when the stream started - use it, not "when the app
+  noticed".
+- A grouped scene item's `SceneItemEnableStateChanged` /
+  `SceneItemLockStateChanged` carry the **group's** name / uuid as
+  `sceneName` / `sceneUuid` (a group is a scene; the event names the
+  item's own `obs_scene_t`, `EventHandler_SceneItems.cpp`), and
+  `SetSceneItemEnabled` / `SetSceneItemLocked` take the group as
+  `sceneName` (`OBS_WEBSOCKET_SCENE_FILTER_SCENE_OR_GROUP`). Item ids are
+  unique per scene only - a group child can share its id with a
+  top-level item of the scene that holds the group.

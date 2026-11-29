@@ -1,0 +1,146 @@
+{
+  "identifier" : "2B387A91",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "5",
+      "familyShareable" : true,
+      "internalID" : "3B8FF2BA",
+      "localizations" : [
+        {
+          "description" : "Customise the appearance of OBS Blade",
+          "displayName" : "Blacksmith",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "blacksmith",
+      "referenceName" : "Blacksmith",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "1",
+      "familyShareable" : false,
+      "internalID" : "FE597D58",
+      "localizations" : [
+        {
+          "description" : "Generous tip to support me",
+          "displayName" : "Nice Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "tip_1",
+      "referenceName" : "Tip 1",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "3",
+      "familyShareable" : false,
+      "internalID" : "27FF5DCA",
+      "localizations" : [
+        {
+          "description" : "Very Generous tip to support me",
+          "displayName" : "Awesome Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "tip_2",
+      "referenceName" : "Tip 2",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "5",
+      "familyShareable" : false,
+      "internalID" : "8EF85490",
+      "localizations" : [
+        {
+          "description" : "Unbelieveable generous tip to support me",
+          "displayName" : "Incredible Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "tip_3",
+      "referenceName" : "Tip 3",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "99.99",
+      "familyShareable" : false,
+      "internalID" : "A1B2C303",
+      "localizations" : [
+        {
+          "description" : "OBS Blade Pro — lifetime unlock",
+          "displayName" : "Pro — Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "pro_lifetime",
+      "referenceName" : "Pro — Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_askToBuyEnabled" : false
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "A1B2C300",
+      "localizations" : [
+        {
+          "displayName" : "Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "name" : "Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "code" : "",
+          "displayPrice" : "49.99",
+          "familyShareable" : false,
+          "groupID" : "A1B2C300",
+          "internalID" : "A1B2C301",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "OBS Blade Pro — yearly",
+              "displayName" : "Pro — Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "pro_yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Pro — Yearly"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "code" : "",
+          "displayPrice" : "4.99",
+          "familyShareable" : false,
+          "groupID" : "A1B2C300",
+          "internalID" : "A1B2C302",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "OBS Blade Pro — monthly",
+              "displayName" : "Pro — Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "pro_monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Pro — Monthly"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 2,
+    "minor" : 0
+  }
+}
