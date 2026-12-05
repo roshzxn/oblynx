@@ -115,12 +115,15 @@ class _StreamHealthWarningPillState extends State<StreamHealthWarningPill>
               children: [
                 Icon(icon, size: widget.compact ? 12 : 14, color: textColor),
                 const SizedBox(width: 4),
-                Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: widget.compact ? 10 : 11,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
+                Flexible(
+                  child: Text(
+                    text,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: widget.compact ? 10 : 11,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
                   ),
                 ),
                 if (hasAlerts && incidents.length > 1 && !widget.compact) ...[

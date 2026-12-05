@@ -939,20 +939,21 @@ abstract class _CanvasViewStore with Store {
       'sourceUuid': sceneUuid,
       'imageFormat': _dashboardStore.previewFileFormat,
       'imageWidth': _previewImageWidth,
-      'imageCompressionQuality': -1,
+      'imageCompressionQuality': 30,
     });
     if (generation != _viewGeneration) return;
     _previewInFlight = false;
     if (ack == null) return;
 
     final imageData = ack.responseData?['imageData'] as String?;
-    if (ack.success && imageData != null && imageData.contains(',')) {
+    final int comma = imageData?.indexOf(',') ?? -1;
+    if (ack.success && imageData != null && comma >= 0) {
+      unawaited(_requestPreview());
       try {
-        _setPreview(base64Decode(imageData.split(',')[1]));
+        _setPreview(base64Decode(imageData.substring(comma + 1)));
       } catch (e) {
         GeneralHelper.advLog('Canvas preview decode failed: $e');
       }
-      _requestPreview();
     } else {
       _previewRetry?.cancel();
       _previewRetry = Timer(const Duration(seconds: 1), _requestPreview);
@@ -962,18 +963,18 @@ abstract class _CanvasViewStore with Store {
   @action
   void _setPreview(Uint8List bytes) => this.previewImageBytes = bytes;
 
-  /// Screen-sized frames, narrower for portrait canvases (they render in a
-  /// narrower frame) and never above the canvas' own width
+  /// Screen-sized frames capped at 480px for fast OBS capture/transfer,
+  /// narrower for portrait canvases and never above the canvas' own width.
   int get _previewImageWidth {
     final view = PlatformDispatcher.instance.implicitView;
     double width = view != null
-        ? view.physicalSize.shortestSide.clamp(320, 1920).toDouble()
-        : 1280;
+        ? view.physicalSize.shortestSide.clamp(320, 480).toDouble()
+        : 480;
     final aspect = this.viewedCanvas?.aspectRatio;
     if (aspect != null && aspect < 1) width *= aspect;
     final baseWidth = this.viewedCanvas?.baseWidth;
     if (baseWidth != null && baseWidth < width) width = baseWidth.toDouble();
-    return width.round().clamp(160, 1920);
+    return width.round().clamp(160, 480);
   }
 }
 

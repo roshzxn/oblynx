@@ -18,16 +18,27 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
   Widget build(BuildContext context) {
     final service = GetIt.instance<StreamHealthAlerterService>();
 
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-      child: Container(
-        height: MediaQuery.of(context).size.height * 0.85,
-        decoration: BoxDecoration(
-          color: const Color(0xFF161618).withOpacity(0.92),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24.0)),
-          border: Border.all(color: Colors.white.withOpacity(0.12), width: 1.0),
-        ),
-        child: Column(
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24.0)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Container(
+            height: MediaQuery.sizeOf(context).height * 0.85,
+            decoration: BoxDecoration(
+              color: const Color(0xFF161618).withValues(alpha: 0.92),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24.0),
+              ),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.12),
+                width: 1.0,
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(
           children: [
             // Drag handle
             Center(
@@ -51,30 +62,35 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.redAccent.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(8),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            CupertinoIcons.shield_lefthalf_fill,
+                            color: Colors.redAccent,
+                            size: 18,
+                          ),
                         ),
-                        child: const Icon(
-                          CupertinoIcons.shield_lefthalf_fill,
-                          color: Colors.redAccent,
-                          size: 18,
+                        const SizedBox(width: 10),
+                        const Flexible(
+                          child: Text(
+                            'Stream Health Guard',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Text(
-                        'Stream Health Guard',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(
@@ -153,15 +169,19 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                'ACTIVE WARNINGS (${incidents.length})',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.8,
-                                  color: Colors.white60,
+                              Flexible(
+                                child: Text(
+                                  'ACTIVE WARNINGS (${incidents.length})',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.8,
+                                    color: Colors.white60,
+                                  ),
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () {
                                   service.clearAll();
@@ -248,7 +268,7 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
                         _buildToggleTile(
                           title: 'Audio Clipping Alerts',
                           subtitle:
-                              'Alert when microphone audio peaks &ge; 0 dB',
+                              'Alert when microphone audio peaks ≥ 0 dB',
                           value: service.audioClippingEnabled,
                           onChanged: (v) =>
                               setState(() => service.audioClippingEnabled = v),
@@ -298,6 +318,9 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
               ),
             ),
           ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -339,26 +362,32 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(
-                    isCritical
-                        ? CupertinoIcons.exclamationmark_triangle_fill
-                        : CupertinoIcons.exclamationmark_circle_fill,
-                    color: color,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    incident.title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(
+                      isCritical
+                          ? CupertinoIcons.exclamationmark_triangle_fill
+                          : CupertinoIcons.exclamationmark_circle_fill,
                       color: color,
+                      size: 16,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        incident.title,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Row(
                 children: [
                   Text(
@@ -431,30 +460,38 @@ class _StreamHealthDialogState extends State<StreamHealthDialog> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Icon(icon, color: color, size: 20),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Icon(icon, color: color, size: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.white54,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(fontSize: 11, color: Colors.white54),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 12),
           CupertinoButton(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             color: Colors.white12,

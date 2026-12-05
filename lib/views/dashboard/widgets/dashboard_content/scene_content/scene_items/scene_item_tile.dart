@@ -18,6 +18,7 @@ import '../../../../../../utils/scene_item_color.dart';
 import '../animated_toggle_icon.dart';
 import 'media_controls.dart';
 import 'text_source_sheet.dart';
+import 'video_capture_controls.dart';
 
 class SceneItemTile extends StatelessWidget {
   final SceneItem sceneItem;
@@ -57,6 +58,8 @@ class SceneItemTile extends StatelessWidget {
         ? this.sceneItem.displayGroup
               ? CupertinoIcons.folder
               : CupertinoIcons.folder_solid
+        : isVideoCaptureInputKind(this.sceneItem.inputKind)
+        ? CupertinoIcons.videocam
         : CupertinoIcons.photo_on_rectangle;
 
     /// The Media hub owns media transport while it is exposed - rows then
@@ -213,6 +216,12 @@ class SceneItemTile extends StatelessWidget {
 
                     if (rowMediaControls)
                       MediaControls(inputName: this.sceneItem.sourceName!),
+                    if (!isGroup &&
+                        isVideoCaptureInputKind(this.sceneItem.inputKind))
+                      VideoCaptureControls(
+                        inputName: this.sceneItem.sourceName!,
+                        inputKind: this.sceneItem.inputKind,
+                      ),
                     if (!isGroup && isTextInputKind(this.sceneItem.inputKind))
                       Semantics(
                         button: true,

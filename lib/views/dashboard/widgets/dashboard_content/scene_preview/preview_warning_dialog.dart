@@ -24,7 +24,10 @@ class PreviewWarningDialog extends StatelessWidget {
             alignment: Alignment.center,
             child: Icon(
               CupertinoIcons.exclamationmark_triangle_fill,
-              color: Theme.of(context).extension<AppStatusColors>()!.warning,
+              color:
+                  (Theme.of(context).extension<AppStatusColors>() ??
+                          AppStatusColors.standard)
+                      .warning,
               size: 40.0,
             ),
           ),

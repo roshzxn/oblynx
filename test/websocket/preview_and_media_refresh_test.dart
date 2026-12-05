@@ -108,6 +108,29 @@ void main() {
       expect(dashboardStore.scenePreviewImageBytes, isNotNull);
     });
 
+    test('uses compact inline preview size and fast compression, stepping up '
+        'when fullscreen is active', () async {
+      dashboardStore.setShouldRequestPreviewImage(true);
+      await waitFor(
+        () => requestsOf('GetSourceScreenshot').isNotEmpty,
+        'inline screenshot request',
+      );
+      final inlineData =
+          requestsOf('GetSourceScreenshot').last['requestData']
+              as Map<String, dynamic>;
+      expect(inlineData['imageCompressionQuality'], 30);
+      expect(inlineData['imageWidth'] as int, lessThanOrEqualTo(480));
+
+      dashboardStore.setPreviewFullscreen(true);
+      await waitFor(
+        () => requestsOf('GetSourceScreenshot').any(
+          (r) => (r['requestData']?['imageWidth'] as int? ?? 0) >= 480,
+        ),
+        'fullscreen screenshot request',
+      );
+      dashboardStore.setPreviewFullscreen(false);
+    });
+
     test('a failed screenshot retries instead of ending the loop', () async {
       peer.rejections['GetSourceScreenshot'] =
           RequestStatus.ResourceNotFound.identifier;

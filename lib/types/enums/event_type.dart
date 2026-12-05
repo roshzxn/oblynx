@@ -134,6 +134,10 @@ enum EventType {
   /// An input has been removed.
   InputRemoved,
 
+  /// An input's settings have changed (e.g. a video capture source toggled
+  /// active/inactive).
+  InputSettingsChanged,
+
   /// A source filter has been created.
   SourceFilterCreated,
 

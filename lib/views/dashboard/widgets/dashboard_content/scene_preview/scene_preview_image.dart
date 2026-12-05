@@ -55,6 +55,12 @@ class _ScenePreviewImageState extends State<ScenePreviewImage>
   void didUpdateWidget(covariant ScenePreviewImage oldWidget) {
     super.didUpdateWidget(oldWidget);
     final StartPreviewTransition? transition = widget.transition;
+    if (!identical(widget.bytes, oldWidget.bytes) &&
+        (transition == null || transition.id == _seenId)) {
+      /// Evict superseded video frames so the image cache does not retain
+      /// hundreds of dead screenshot bitmaps and stall frame decoding.
+      MemoryImage(oldWidget.bytes).evict();
+    }
     if (transition == null) {
       if (_active != null) _stop();
     } else if (transition.id != _seenId) {

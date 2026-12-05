@@ -148,7 +148,7 @@ class StreamHealthAlerterService {
             type: IncidentType.audioClipping,
             severity: IncidentSeverity.warning,
             title: 'Audio Clipping',
-            message: '$name is peaking into distortion (&ge; 0 dB)',
+            message: '$name is peaking into distortion (≥ 0 dB)',
             recommendation:
                 'Lower the volume slider or turn down your microphone gain in OBS.',
             timestamp: DateTime.now(),

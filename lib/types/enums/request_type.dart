@@ -434,6 +434,13 @@ enum RequestType {
   /// existing settings, false = reset to defaults first
   SetInputSettings,
 
+  /// Presses a button in the properties of an input (e.g. `activate` on a
+  /// Windows DirectShow video capture device to activate/deactivate it).
+  ///
+  /// {'inputName': String } - Name of the input
+  /// {'propertyName': String } - Name of the properties button to press
+  PressInputPropertiesButton,
+
   /// Sets the enable state of a source filter.
   ///
   /// {'sourceName': String } - Name of the source the filter is on

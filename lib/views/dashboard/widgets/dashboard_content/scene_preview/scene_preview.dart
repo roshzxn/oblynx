@@ -73,6 +73,7 @@ class _ScenePreviewState extends State<ScenePreview> {
   bool _uiVisible = false;
 
   Timer? _timer;
+  Timer? _autoStartTimer;
 
   final List<ReactionDisposer> _d = [];
 
@@ -88,8 +89,10 @@ class _ScenePreviewState extends State<ScenePreview> {
     );
 
     if (!this.widget.expandable) {
-      Future.delayed(const Duration(milliseconds: 500), () {
-        GetIt.instance<DashboardStore>().setShouldRequestPreviewImage(true);
+      _autoStartTimer = Timer(const Duration(milliseconds: 500), () {
+        if (mounted && GetIt.instance.isRegistered<DashboardStore>()) {
+          GetIt.instance<DashboardStore>().setShouldRequestPreviewImage(true);
+        }
       });
     }
   }
@@ -110,6 +113,11 @@ class _ScenePreviewState extends State<ScenePreview> {
   @override
   void dispose() {
     _timer?.cancel();
+    _autoStartTimer?.cancel();
+    if (!this.widget.expandable &&
+        GetIt.instance.isRegistered<DashboardStore>()) {
+      GetIt.instance<DashboardStore>().setShouldRequestPreviewImage(false);
+    }
     for (final d in _d) {
       d();
     }
@@ -263,40 +271,36 @@ class _ScenePreviewState extends State<ScenePreview> {
             SettingsKeys.ExposeScenePreview.name,
             defaultValue: true,
           )
-          ? Observer(
-              builder: (context) => CustomExpansionTile(
-                headerText: _headerText(),
-                manualExpand: (expandFunction, expanded) {
-                  // ignore: prefer_function_declarations_over_variables
-                  VoidCallback onExpand = () {
-                    expandFunction();
-                    dashboardStore.setShouldRequestPreviewImage(
-                      !dashboardStore.shouldRequestPreviewImage,
-                    );
-                  };
-                  !settingsBox.get(
-                            SettingsKeys.DontShowPreviewWarning.name,
-                            defaultValue: false,
-                          ) &&
-                          !expanded
-                      ? ModalHandler.showBaseDialog(
-                          context: context,
-                          dialogWidget: PreviewWarningDialog(
-                            onOk: (checked) {
-                              settingsBox.put(
-                                SettingsKeys.DontShowPreviewWarning.name,
-                                checked,
-                              );
-                              onExpand();
-                            },
-                          ),
-                        )
-                      : onExpand();
-                },
-                expandedBody: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  child: preview,
-                ),
+          ? CustomExpansionTile(
+              headerText: _headerText(),
+              manualExpand: (expandFunction, expanded) {
+                // ignore: prefer_function_declarations_over_variables
+                VoidCallback onExpand = () {
+                  expandFunction();
+                  dashboardStore.setShouldRequestPreviewImage(!expanded);
+                };
+                !settingsBox.get(
+                          SettingsKeys.DontShowPreviewWarning.name,
+                          defaultValue: false,
+                        ) &&
+                        !expanded
+                    ? ModalHandler.showBaseDialog(
+                        context: context,
+                        dialogWidget: PreviewWarningDialog(
+                          onOk: (checked) {
+                            settingsBox.put(
+                              SettingsKeys.DontShowPreviewWarning.name,
+                              checked,
+                            );
+                            onExpand();
+                          },
+                        ),
+                      )
+                    : onExpand();
+              },
+              expandedBody: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: preview,
               ),
             )
           : const SizedBox(),
@@ -309,8 +313,30 @@ class _ScenePreviewState extends State<ScenePreview> {
 /// flight from the inline preview does not survive the navigator switch -
 /// the fade transition carries the motion instead. Mirrors the chrome of
 /// [ModalHandler.showFullscreen] (black surface + close button).
-class _ScenePreviewFullscreen extends StatelessWidget {
+class _ScenePreviewFullscreen extends StatefulWidget {
   const _ScenePreviewFullscreen();
+
+  @override
+  State<_ScenePreviewFullscreen> createState() =>
+      _ScenePreviewFullscreenState();
+}
+
+class _ScenePreviewFullscreenState extends State<_ScenePreviewFullscreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (GetIt.instance.isRegistered<DashboardStore>()) {
+      GetIt.instance<DashboardStore>().setPreviewFullscreen(true);
+    }
+  }
+
+  @override
+  void dispose() {
+    if (GetIt.instance.isRegistered<DashboardStore>()) {
+      GetIt.instance<DashboardStore>().setPreviewFullscreen(false);
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

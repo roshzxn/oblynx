@@ -95,37 +95,39 @@ class _BaseAdaptiveDialogState extends State<BaseAdaptiveDialog> {
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (this.widget.leftAlignBody)
-              Align(
-                alignment: Alignment.centerLeft,
-                child:
-                    this.widget.bodyWidget ??
-                    Text(this.widget.body!, textAlign: TextAlign.left),
-              )
-            else
-              this.widget.bodyWidget ?? Text(this.widget.body!),
-            if (this.widget.enableDontShowAgainOption)
-              Padding(
-                padding: const EdgeInsets.only(top: 24.0),
-                child: Align(
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (this.widget.leftAlignBody)
+                Align(
                   alignment: Alignment.centerLeft,
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: BaseCheckbox(
-                      value: _isDontShowChecked,
-                      text: 'Don\'t show this again',
-                      smallText: true,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      onChanged: (checked) =>
-                          setState(() => _isDontShowChecked = checked!),
+                  child:
+                      this.widget.bodyWidget ??
+                      Text(this.widget.body!, textAlign: TextAlign.left),
+                )
+              else
+                this.widget.bodyWidget ?? Text(this.widget.body!),
+              if (this.widget.enableDontShowAgainOption)
+                Padding(
+                  padding: const EdgeInsets.only(top: 24.0),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: BaseCheckbox(
+                        value: _isDontShowChecked,
+                        text: 'Don\'t show this again',
+                        smallText: true,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        onChanged: (checked) =>
+                            setState(() => _isDontShowChecked = checked!),
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
         actions: this.widget.actions
             ?.map(

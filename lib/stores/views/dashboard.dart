@@ -88,6 +88,7 @@ import '../../types/enums/event_type.dart';
 import '../../types/enums/hive_keys.dart';
 import '../../types/enums/request_type.dart';
 import '../../types/enums/settings_keys.dart';
+import '../../views/dashboard/widgets/dashboard_content/scene_content/scene_items/video_capture_controls.dart';
 import '../../utils/event_read_ordering.dart';
 import '../../utils/general_helper.dart';
 import '../../utils/network_helper.dart';
@@ -183,6 +184,12 @@ abstract class _DashboardStore with Store {
   /// run for this field
   final ObservableMap<String, Color> sceneItemColors =
       ObservableMap<String, Color>();
+
+  /// Whether a video capture input (camera / capture card) is currently active
+  /// according to OBS `GetInputSettings` / `InputSettingsChanged` (`active`
+  /// setting, defaulting to `true` when omitted by OBS).
+  final ObservableMap<String, bool> videoCaptureActive =
+      ObservableMap<String, bool>();
 
   @computed
   ObservableList<SceneItem> get mediaSceneItems => ObservableList.of(
@@ -831,6 +838,13 @@ abstract class _DashboardStore with Store {
           requestInputAudioSettings(fields!['inputName'] as String);
         }
         break;
+      case RequestType.PressInputPropertiesButton:
+      case RequestType.SetInputSettings:
+        final inputName = fields?['inputName'] as String?;
+        if (inputName != null && this.videoCaptureActive.containsKey(inputName)) {
+          requestVideoCaptureSettings(inputName);
+        }
+        break;
       case RequestType.ToggleStream:
       case RequestType.StartStream:
       case RequestType.StopStream:
@@ -966,6 +980,7 @@ abstract class _DashboardStore with Store {
     /// A new session may be another OBS (older, another collection) - the
     /// cached source colors describe the previous one until the re-reads
     this.sceneItemColors.clear();
+    this.videoCaptureActive.clear();
 
     _obsStreamSubscription?.cancel();
     _obsStreamSubscription = GetIt.instance<NetworkStore>()
@@ -1014,6 +1029,10 @@ abstract class _DashboardStore with Store {
   /// program-scene one pauses meanwhile instead of fetching unseen frames
   bool _previewSuspended = false;
 
+  /// Set while the fullscreen preview lightbox is open so the loop steps
+  /// up resolution without slowing down the inline dashboard preview.
+  bool _previewFullscreen = false;
+
   /// Pause / resume the program-scene preview loop (see [_previewSuspended])
   void setPreviewSuspended(bool suspended) {
     if (_previewSuspended == suspended) return;
@@ -1022,8 +1041,14 @@ abstract class _DashboardStore with Store {
     if (!suspended && this.shouldRequestPreviewImage) _requestPreviewImage();
   }
 
+  /// Toggle higher-resolution frames while the fullscreen preview is open.
+  void setPreviewFullscreen(bool fullscreen) {
+    _previewFullscreen = fullscreen;
+  }
+
   void _requestPreviewImage() {
     if (_previewInFlight || _previewSuspended) return;
+    if (!GetIt.instance.isRegistered<NetworkStore>()) return;
     final session = GetIt.instance<NetworkStore>().activeSession;
     if (session == null) return;
     _previewInFlight = true;
@@ -1063,7 +1088,7 @@ abstract class _DashboardStore with Store {
       'sourceName': sceneName,
       'imageFormat': this.previewFileFormat,
       'imageWidth': _previewImageWidth,
-      'imageCompressionQuality': 45,
+      'imageCompressionQuality': 30,
     });
   }
 
@@ -1308,15 +1333,16 @@ abstract class _DashboardStore with Store {
     );
   }
 
-  /// Preview screenshot width: the device's physical screen width (short
-  /// side), capped at the OBS canvas width - OBS otherwise sends every frame
-  /// at canvas resolution (e.g. 3440px), several times more than the phone
-  /// can show. Smaller frames also back up less during WLAN stalls
+  /// Preview screenshot width: capped at 480px inline (~2.25x fewer pixels
+  /// than 720px for faster OBS readback, JPEG encode, and Wi-Fi transfer),
+  /// stepping up to 720px when fullscreen, and never wider than the OBS
+  /// canvas itself.
   int get _previewImageWidth {
     final view = PlatformDispatcher.instance.implicitView;
+    final int maxWidth = _previewFullscreen ? 720 : 480;
     int width = view != null
-        ? view.physicalSize.shortestSide.round().clamp(320, 720)
-        : 640;
+        ? view.physicalSize.shortestSide.round().clamp(320, maxWidth)
+        : maxWidth;
     if (_canvasWidth != null && _canvasWidth! < width) width = _canvasWidth!;
     return width;
   }
@@ -1688,6 +1714,77 @@ abstract class _DashboardStore with Store {
     NetworkHelper.sendRequest(session.socket, RequestType.GetInputSettings, {
       'inputName': inputName,
     });
+  }
+
+  /// Reads whether a video capture source (`dshow_input`, `v4l2_input`,
+  /// `av_capture_input*`) is active from its OBS `GetInputSettings`.
+  void requestVideoCaptureSettings(String inputName) {
+    if (!GetIt.instance.isRegistered<NetworkStore>()) return;
+    final session = GetIt.instance<NetworkStore>().activeSession;
+    if (session == null) return;
+    NetworkHelper.sendRequest(session.socket, RequestType.GetInputSettings, {
+      'inputName': inputName,
+    });
+  }
+
+  /// Toggles an OBS video capture source between active and deactivated.
+  ///
+  /// Presses the `activate` properties button (`PressInputPropertiesButton`)
+  /// used by OBS DirectShow sources, falling back to `SetInputSettings`
+  /// (`{'active': next, 'overlay': true}`) if OBS reports no `activate`
+  /// button property on the target platform/input kind.
+  Future<ObsRequestAck> toggleVideoCaptureActive(
+    String inputName, {
+    String? inputKind,
+  }) async {
+    if (this.obsStateStale) {
+      return const ObsRequestAck.notSent(RequestType.PressInputPropertiesButton);
+    }
+    if (!GetIt.instance.isRegistered<NetworkStore>()) {
+      return const ObsRequestAck.notSent(RequestType.PressInputPropertiesButton);
+    }
+    final session = GetIt.instance<NetworkStore>().activeSession;
+    if (session == null) {
+      return const ObsRequestAck.notSent(RequestType.PressInputPropertiesButton);
+    }
+
+    final bool current = this.videoCaptureActive[inputName] ?? true;
+    final bool next = !current;
+    final String label = next
+        ? 'Activate video source'
+        : 'Deactivate video source';
+
+    final ObsRequestAck ack = await NetworkHelper.makeRequest(
+      session.socket,
+      RequestType.PressInputPropertiesButton,
+      {'inputName': inputName, 'propertyName': 'activate'},
+    );
+
+    if (ack.success) {
+      this.videoCaptureActive[inputName] = next;
+      requestVideoCaptureSettings(inputName);
+      return ack;
+    }
+
+    if (ack.status == RequestStatus.ResourceNotFound) {
+      final ObsRequestAck settingsAck = await sendMutation(
+        RequestType.SetInputSettings,
+        fields: {
+          'inputName': inputName,
+          'inputSettings': {'active': next},
+          'overlay': true,
+        },
+        label: label,
+      );
+      if (settingsAck.success) {
+        this.videoCaptureActive[inputName] = next;
+        requestVideoCaptureSettings(inputName);
+      }
+      return settingsAck;
+    }
+
+    _handleFailedMutation(ack, {'inputName': inputName}, label: label);
+    return ack;
   }
 
   /// Re-reads GetSourceActive for the media inputs - cheap (one request per
@@ -2313,6 +2410,18 @@ abstract class _DashboardStore with Store {
           (input) => input.copyWith(monitorType: monitorEvent.monitorType),
         );
         break;
+      case EventType.InputSettingsChanged:
+        final String? inputName = event.json['inputName'] as String?;
+        final Map<String, dynamic>? inputSettings =
+            (event.json['inputSettings'] as Map?)?.cast<String, dynamic>();
+        if (inputName != null &&
+            inputSettings != null &&
+            (this.videoCaptureActive.containsKey(inputName) ||
+                inputSettings.containsKey('active'))) {
+          this.videoCaptureActive[inputName] =
+              (inputSettings['active'] as bool?) ?? true;
+        }
+        break;
       case EventType.InputAudioSyncOffsetChanged:
         InputAudioSyncOffsetChangedEvent inputAudioSyncOffsetChangedEvent =
             InputAudioSyncOffsetChangedEvent(event.jsonRAW);
@@ -2916,17 +3025,21 @@ abstract class _DashboardStore with Store {
         }
         break;
       case RequestType.GetInputSettings:
-
-        /// Only media inputs are kept - other readers (the text source
-        /// sheet) listen for their own answer
         final requestData = NetworkHelper.getRequestBodyForUUID(response.uuid);
-        final String? inputName = requestData?['inputName'];
+        final String? inputName = requestData?['inputName'] as String?;
+        final String? inputKind = response.json['inputKind'] as String?;
+        final Map<String, dynamic>? inputSettings =
+            (response.json['inputSettings'] as Map?)?.cast<String, dynamic>();
         final MediaLiveBehavior? behavior = mediaLiveBehaviorOf(
-          response.json['inputKind'] as String?,
-          (response.json['inputSettings'] as Map?)?.cast<String, dynamic>(),
+          inputKind,
+          inputSettings,
         );
         if (inputName != null && behavior != null) {
           this.mediaLiveBehavior[inputName] = behavior;
+        }
+        if (inputName != null && isVideoCaptureInputKind(inputKind)) {
+          this.videoCaptureActive[inputName] =
+              (inputSettings?['active'] as bool?) ?? true;
         }
         break;
       case RequestType.GetInputAudioBalance:
@@ -2973,13 +3086,18 @@ abstract class _DashboardStore with Store {
       case RequestType.GetSourceScreenshot:
         GetSourceScreenshotResponse getSourceScreenshotResponse =
             GetSourceScreenshotResponse(response.jsonRAW);
+        final String? sceneName = _previewInFlightScene;
 
-        _applyPreviewFrame(
-          _previewInFlightScene,
-          base64Decode(getSourceScreenshotResponse.imageData.split(',')[1]),
-        );
-
+        /// Request the next frame before decoding/painting this one so OBS
+        /// renders & encodes the next frame in parallel with client decode.
         _previewAnswered(succeeded: true);
+
+        final String imageData = getSourceScreenshotResponse.imageData;
+        final int comma = imageData.indexOf(',');
+        _applyPreviewFrame(
+          sceneName,
+          base64Decode(comma >= 0 ? imageData.substring(comma + 1) : imageData),
+        );
         break;
       // case RequestType.SaveSourceScreenshot:
       //   SaveSourceScreenshotResponse saveSourceScreenshotResponse =
